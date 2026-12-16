@@ -34,4 +34,6 @@ nsis:
   deleteAppDataOnUninstall: false
 publish:
   provider: github
+  owner: Agustinnhzk
+  repo: gestor-canchas
   releaseType: release
