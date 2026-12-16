@@ -1,0 +1,7 @@
+# Vuelve la demo a los datos de ejemplo (con las fechas de hoy). Lo dispara el timer de cada noche.
+[Unit]
+Description=Reiniciar datos de la demo del gestor de canchas
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'systemctl stop gestor-canchas-demo && rm -f /opt/gestor-canchas/datos-demo/predio.sqlite* && systemctl start gestor-canchas-demo'

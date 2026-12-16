@@ -1,0 +1,313 @@
+/* ==========================================================================
+   Sistema visual Potrero — clases base
+   Las variables --ptr-* y las texturas se generan en scripts/generar-css.mjs.
+   Todas las clases cuelgan de .ptr-root para no pisar estilos ajenos.
+   ========================================================================== */
+
+/* ---------- Raíz y superficies ---------- */
+
+.ptr-root {
+  color-scheme: light;
+  font-family: var(--ptr-fuente-texto);
+  font-size: 14px;
+  color: var(--ptr-tinta);
+  background-color: var(--ptr-papel);
+  background-image: var(--ptr-tex-grano), var(--ptr-tex-red);
+}
+.ptr-root[data-tema='noche'] { color-scheme: dark; }
+.ptr-root *, .ptr-root *::before, .ptr-root *::after { box-sizing: border-box; }
+
+.ptr-cond { font-family: var(--ptr-fuente-condensada); font-weight: 600; }
+.ptr-led { font-family: var(--ptr-fuente-tablero); font-variant-numeric: tabular-nums; }
+.ptr-suave { color: var(--ptr-tinta-suave); }
+
+.ptr-tarjeta {
+  background-color: var(--ptr-tarjeta);
+  border: 1px solid var(--ptr-linea);
+  border-radius: 4px;
+  color: var(--ptr-tinta);
+}
+.ptr-tarjeta--acento { border-top: 4px solid var(--ptr-amarillo); }
+.ptr-tarjeta--lateral { border-left: 4px solid var(--ptr-cesped); }
+
+/* Costura de pelota de cuero / escudo bordado */
+.ptr-costura {
+  position: relative;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -3px 6px rgba(0, 0, 0, 0.14);
+}
+.ptr-costura::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px dashed currentColor;
+  opacity: 0.25;
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+/* Reflectores: solo en modo noche */
+.ptr-root[data-tema='noche'] .ptr-reflector {
+  background-image: radial-gradient(130% 75% at 50% -25%, rgba(255, 248, 225, 0.24), rgba(255, 248, 225, 0) 62%);
+}
+
+/* ---------- Puntero con pelota ---------- */
+
+.ptr-root :is(button, a[href], [role='button'], [role='tab'], select, summary, label[for],
+  input[type='color'], input[type='file'], input[type='checkbox'], input[type='radio'], .ptr-clickeable):not(:disabled) {
+  cursor: var(--ptr-cursor);
+}
+
+.ptr-pique {
+  position: fixed;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  pointer-events: none;
+  z-index: 9999;
+  background: var(--ptr-pelota) center / contain no-repeat;
+  animation: ptr-pique 520ms cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+@keyframes ptr-pique {
+  0% { transform: scale(0.4) rotate(0deg); opacity: 1; }
+  45% { transform: translateY(-14px) scale(1) rotate(160deg); opacity: 1; }
+  100% { transform: translateY(0) scale(0.7) rotate(300deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ptr-pique { animation: none; opacity: 0; }
+}
+
+/* ---------- Foco visible (teclado) ---------- */
+
+.ptr-root :is(button, a, input, select, [tabindex]):focus-visible {
+  outline: 3px solid var(--ptr-amarillo);
+  outline-offset: 2px;
+}
+
+/* ---------- Encabezado del club ---------- */
+
+.ptr-encabezado {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  color: var(--ptr-encabezado-texto);
+  border-bottom: 2px solid #ede8d8;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0, rgba(255, 255, 255, 0) 42%, rgba(0, 0, 0, 0.22) 100%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.045) 0 46px, rgba(0, 0, 0, 0.06) 46px 92px),
+    var(--ptr-encabezado);
+}
+.ptr-encabezado__titulo { font-family: var(--ptr-fuente-condensada); font-weight: 600; font-size: 27px; line-height: 1; letter-spacing: 0.02em; }
+.ptr-encabezado__subtitulo { font-size: 12px; color: var(--ptr-encabezado-subtitulo); margin-top: 2px; }
+
+.ptr-escudo-club {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--ptr-amarillo);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 4px rgba(16, 55, 30, 0.3);
+}
+.ptr-escudo-club img { width: 100%; height: 100%; object-fit: cover; }
+
+.ptr-tablero {
+  background: var(--ptr-tablero-fondo);
+  border: 1px solid #2a3b30;
+  border-radius: 4px;
+  padding: 4px 10px;
+  text-align: right;
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.8);
+}
+.ptr-tablero__fecha { font-family: var(--ptr-fuente-condensada); font-weight: 600; font-size: 11px; letter-spacing: 0.12em; color: #9db8a5; text-transform: uppercase; }
+.ptr-tablero__hora { font-family: var(--ptr-fuente-tablero); font-variant-numeric: tabular-nums; font-size: 24px; line-height: 1; color: var(--ptr-tablero-digitos); }
+
+.ptr-boton-encabezado {
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  color: #fff;
+  border-radius: 4px;
+  padding: 6px 10px;
+  font: 500 13px var(--ptr-fuente-texto);
+}
+.ptr-boton-encabezado:hover { background: rgba(255, 255, 255, 0.16); }
+
+/* ---------- Navegación ---------- */
+
+.ptr-nav { display: flex; background: var(--ptr-nav-fondo); border-bottom: 3px solid var(--ptr-amarillo); }
+.ptr-nav__item {
+  flex: 1;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: var(--ptr-nav-texto);
+  padding: 10px 6px;
+  font: 600 18px var(--ptr-fuente-condensada);
+  letter-spacing: 0.04em;
+}
+.ptr-nav__item:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.ptr-nav__item[aria-selected='true'] { background: var(--ptr-nav-activo-fondo); color: var(--ptr-nav-activo-texto); }
+
+/* ---------- Botones y campos ---------- */
+
+.ptr-boton {
+  background-color: var(--ptr-boton);
+  color: var(--ptr-boton-texto);
+  border: 1px solid var(--ptr-boton-hover);
+  border-radius: 4px;
+  padding: 8px 14px;
+  font: 500 14px var(--ptr-fuente-texto);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.ptr-boton:hover:not(:disabled) { background-color: var(--ptr-boton-hover); }
+.ptr-boton--secundario { background-color: var(--ptr-tarjeta); color: var(--ptr-tinta); border-color: var(--ptr-borde-control); }
+.ptr-boton--secundario:hover:not(:disabled) { background-color: color-mix(in srgb, var(--ptr-cesped) 12%, var(--ptr-tarjeta)); }
+.ptr-boton--grande { font: 600 20px var(--ptr-fuente-condensada); letter-spacing: 0.06em; padding: 10px 26px; background-color: var(--ptr-verde-profundo); }
+.ptr-boton:disabled { opacity: 0.55; }
+
+.ptr-campo {
+  background: var(--ptr-tarjeta);
+  color: var(--ptr-tinta);
+  border: 1px solid var(--ptr-borde-control);
+  border-radius: 4px;
+  height: 34px;
+  padding: 0 8px;
+  font: 400 14px var(--ptr-fuente-texto);
+}
+.ptr-campo::placeholder { color: var(--ptr-tinta-suave); opacity: 1; }
+.ptr-campo[aria-invalid='true'] { border-color: var(--ptr-en-juego-sello); }
+
+.ptr-etiqueta {
+  font: 600 12px var(--ptr-fuente-condensada);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ptr-tinta-suave);
+  margin: 10px 0 5px;
+  display: block;
+}
+.ptr-error { color: var(--ptr-en-juego-sello); font-size: 13px; margin-top: 6px; }
+
+.ptr-chip {
+  border: 1px solid var(--ptr-borde-control);
+  background: var(--ptr-tarjeta);
+  color: var(--ptr-tinta);
+  border-radius: 4px;
+  padding: 5px 10px;
+  font: 600 15px var(--ptr-fuente-condensada);
+}
+.ptr-chip[aria-pressed='true'] { background: var(--ptr-seleccion); color: #fff; border-color: var(--ptr-seleccion); }
+
+/* ---------- Sellos de planilla ---------- */
+
+.ptr-sello {
+  display: inline-block;
+  font: 600 11px/1.45 var(--ptr-fuente-condensada);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0 6px;
+  border: 3px double currentColor;
+  border-radius: 4px;
+  transform: rotate(-2deg);
+  -webkit-mask-image: var(--ptr-desgaste);
+  mask-image: var(--ptr-desgaste);
+  -webkit-mask-size: 110px;
+  mask-size: 110px;
+}
+.ptr-sello--inclinado { transform: rotate(1.5deg); }
+.ptr-sello[data-tono='libre'], .ptr-sello[data-tono='pagado'], .ptr-sello[data-tono='ganado'] { color: var(--ptr-libre); }
+.ptr-sello[data-tono='reservada'], .ptr-sello[data-tono='pendiente'] { color: var(--ptr-reservada); }
+.ptr-sello[data-tono='en-juego'], .ptr-sello[data-tono='perdido'] { color: var(--ptr-en-juego-sello); }
+.ptr-sello[data-tono='torneo'] { color: var(--ptr-torneo); }
+.ptr-sello[data-tono='empatado'] { color: var(--ptr-tinta-suave); }
+
+/* ---------- Agenda ---------- */
+
+.ptr-dia {
+  flex: 1;
+  background-color: var(--ptr-tarjeta);
+  border: 1px solid var(--ptr-linea);
+  border-radius: 4px;
+  padding: 4px 0 6px;
+  text-align: center;
+  color: var(--ptr-tinta);
+}
+.ptr-dia__numero { font: 600 22px/1.05 var(--ptr-fuente-condensada); display: block; }
+.ptr-dia__detalle { font-size: 11px; color: var(--ptr-tinta-suave); }
+.ptr-dia[aria-selected='true'] { background-color: var(--ptr-seleccion); border-color: var(--ptr-seleccion); color: #fff; }
+.ptr-dia[aria-selected='true'] .ptr-dia__detalle { color: var(--ptr-amarillo); }
+
+.ptr-grilla {
+  display: grid;
+  gap: 2px;
+  padding: 2px;
+  background: var(--ptr-cal);
+  border-radius: 3px;
+  outline: 1px solid var(--ptr-cal);
+  outline-offset: 2px;
+}
+.ptr-grilla > * { background-color: var(--ptr-tarjeta); }
+.ptr-grilla__hora { font: 600 17px var(--ptr-fuente-condensada); text-align: center; padding: 4px 0; }
+.ptr-celda {
+  min-height: 42px;
+  border: 0;
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font: 500 12px var(--ptr-fuente-texto);
+  color: var(--ptr-tinta);
+}
+.ptr-celda[data-estado='libre'] { color: var(--ptr-libre); }
+.ptr-celda[data-estado='libre']:hover { background-color: color-mix(in srgb, var(--ptr-libre) 12%, var(--ptr-tarjeta)); }
+.ptr-celda[data-estado='reservada'] { background-color: color-mix(in srgb, var(--ptr-reservada) 18%, var(--ptr-tarjeta)); color: var(--ptr-reservada); }
+.ptr-celda[data-estado='en-juego'] { background-color: var(--ptr-en-juego); color: var(--ptr-en-juego-texto); }
+.ptr-celda[data-estado='torneo'] { background-color: color-mix(in srgb, var(--ptr-torneo) 18%, var(--ptr-tarjeta)); color: var(--ptr-torneo); }
+
+/* ---------- Tablas (posiciones, caja) ---------- */
+
+.ptr-tabla { width: 100%; border-collapse: collapse; font-size: 14px; color: var(--ptr-tinta); }
+.ptr-tabla :is(td, th) { padding: 7px 6px; border-bottom: 3px double var(--ptr-cal); text-align: left; font-weight: 400; }
+.ptr-tabla th { color: var(--ptr-tinta-suave); font: 600 12px var(--ptr-fuente-condensada); letter-spacing: 0.1em; text-transform: uppercase; }
+.ptr-tabla :is(td, th).ptr-num { font-family: var(--ptr-fuente-tablero); font-variant-numeric: tabular-nums; text-align: right; }
+
+/* ---------- Torneo: formatos y pizarrón ---------- */
+
+.ptr-opcion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px;
+  text-align: center;
+  color: var(--ptr-tinta);
+  background-color: var(--ptr-tarjeta);
+  border: 1px solid var(--ptr-linea);
+  border-radius: 4px;
+}
+.ptr-opcion[aria-pressed='true'] { border: 2px solid var(--ptr-amarillo); background-color: color-mix(in srgb, var(--ptr-amarillo) 16%, var(--ptr-tarjeta)); }
+
+.ptr-pizarron {
+  background: var(--ptr-pizarron);
+  color: var(--ptr-pizarron-tiza);
+  border: 6px solid var(--ptr-pizarron-marco);
+  border-radius: 4px;
+  padding: 14px;
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.35);
+}
+.ptr-pizarron__linea {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px dashed rgba(238, 242, 232, 0.3);
+}
+.ptr-pizarron__resalte { color: var(--ptr-tablero-digitos); }

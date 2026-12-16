@@ -1,0 +1,10 @@
+# Todas las noches a las 4:00 (hora del servidor) la demo vuelve a empezar limpia.
+[Unit]
+Description=Reinicio nocturno de la demo del gestor de canchas
+
+[Timer]
+OnCalendar=*-*-* 04:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

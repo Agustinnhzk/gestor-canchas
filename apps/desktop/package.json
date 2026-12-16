@@ -1,0 +1,29 @@
+{
+  "name": "@canchas/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "App de escritorio (Electron) del gestor de canchas: la versión instalada que funciona sin internet.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "empaquetar": "node scripts/empaquetar.mjs && npm install --prefix build/app --omit=dev --no-audit --no-fund",
+    "abrir": "node scripts/empaquetar.mjs && npm install --prefix build/app --omit=dev --no-audit --no-fund && electron build/app",
+    "abrir:demo": "node scripts/empaquetar.mjs && npm install --prefix build/app --omit=dev --no-audit --no-fund && electron build/app --demo",
+    "instalador": "node scripts/empaquetar.mjs && npm install --prefix build/app --omit=dev --no-audit --no-fund && electron-builder --win --config electron-builder.yml --publish never"
+  },
+  "dependencies": {
+    "@canchas/api": "workspace:*",
+    "@canchas/db": "workspace:*",
+    "@hono/node-server": "^2.1.12",
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

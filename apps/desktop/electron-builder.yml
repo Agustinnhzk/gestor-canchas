@@ -1,0 +1,37 @@
+# Instalador de Windows. Se arma con: pnpm --filter @canchas/desktop instalador
+# (o automáticamente en GitHub Actions: .github/workflows/instalador.yml).
+appId: ar.com.ramreparaciones.gestorcanchas
+productName: Gestor de canchas
+copyright: Copyright © RAM
+directories:
+  app: build/app
+  output: dist-instalador
+  buildResources: recursos
+# better-sqlite3 13 trae binarios N-API precompilados que sirven tal cual en Electron:
+# no hace falta recompilar (ni instalar Visual Studio Build Tools).
+npmRebuild: false
+asar: true
+asarUnpack:
+  - "**/*.node"
+files:
+  - "**/*"
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: recursos/icono.png
+  artifactName: Gestor-de-canchas-${version}-instalador.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Gestor de canchas
+  installerLanguages: [es_ES]
+  language: "3082"
+  # Los datos del predio quedan en %APPDATA% y NO se borran al desinstalar.
+  deleteAppDataOnUninstall: false
+publish:
+  provider: github
+  releaseType: release

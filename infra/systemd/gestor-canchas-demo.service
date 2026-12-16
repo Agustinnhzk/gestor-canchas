@@ -1,0 +1,20 @@
+# Servicio que mantiene la demo corriendo y la levanta sola si el servidor se reinicia.
+# Copiar a /etc/systemd/system/ (ver docs/GUIA-GENERAL.md → Demo online).
+[Unit]
+Description=Gestor de canchas (demo online)
+After=network.target
+
+[Service]
+Type=simple
+User=canchas
+WorkingDirectory=/opt/gestor-canchas
+Environment=NODE_ENV=production
+Environment=CANCHAS_PUERTO=3210
+Environment=CANCHAS_HOST=127.0.0.1
+Environment=CANCHAS_DB=/opt/gestor-canchas/datos-demo/predio.sqlite
+ExecStart=/usr/bin/node apps/api/dist/servidor.js --demo
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

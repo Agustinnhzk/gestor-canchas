@@ -1,0 +1,24 @@
+{
+  "name": "gestor-canchas",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Sistema de gestión para predios de fútbol: turnos, torneos y caja. Local-first con módulo nube.",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "demo": "turbo run build --filter=@canchas/api... --filter=@canchas/web... && node apps/api/dist/servidor.js --demo",
+    "licencias": "turbo run build --filter=@canchas/licencias... --output-logs=errors-only && node apps/licencias/dist/cli.js",
+    "escritorio": "turbo run build --output-logs=errors-only && pnpm --filter @canchas/desktop abrir",
+    "escritorio:demo": "turbo run build --output-logs=errors-only && pnpm --filter @canchas/desktop abrir:demo"
+  },
+  "devDependencies": {
+    "turbo": "^2.5.0",
+    "typescript": "^5.8.0"
+  }
+}

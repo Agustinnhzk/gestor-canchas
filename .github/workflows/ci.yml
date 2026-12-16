@@ -1,0 +1,23 @@
+# Verificación en cada push: compila todo, revisa tipos y corre los tests.
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+  ELECTRON_SKIP_BINARY_DOWNLOAD: 1
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm typecheck
+      - run: pnpm test

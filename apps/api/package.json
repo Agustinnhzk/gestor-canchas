@@ -1,0 +1,38 @@
+{
+  "name": "@canchas/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "API del gestor de canchas. Corre embebida en la app de escritorio o en la nube.",
+  "type": "module",
+  "main": "./dist/app.js",
+  "types": "./dist/app.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/app.d.ts",
+      "import": "./dist/app.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "dev": "node dist/servidor.js --demo",
+    "start": "node dist/servidor.js"
+  },
+  "dependencies": {
+    "@canchas/contracts": "workspace:*",
+    "@canchas/core": "workspace:*",
+    "@canchas/db": "workspace:*",
+    "@canchas/excel": "workspace:*",
+    "@hono/node-server": "^2.1.12",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^5.0.3"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.6.12",
+    "exceljs": "^4.4.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

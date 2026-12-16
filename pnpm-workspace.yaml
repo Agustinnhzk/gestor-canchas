@@ -1,0 +1,16 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# esbuild necesita su script de instalación (lo usa drizzle-kit).
+onlyBuiltDependencies:
+  - esbuild
+  # Descarga el binario de Electron para probar la app de escritorio en la PC (pnpm escritorio).
+  - electron
+
+# better-sqlite3 13 trae binarios precompilados (Windows, macOS y Linux): no hace falta compilar
+# con node-gyp, que en Windows exigiría instalar Visual Studio Build Tools.
+ignoredBuiltDependencies:
+  - better-sqlite3
+  # Solo se usa para instaladores Squirrel; acá se arma con NSIS.
+  - electron-winstaller

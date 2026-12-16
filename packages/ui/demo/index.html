@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistema visual Potrero</title>
+<!-- En la app real las fuentes salen de @canchas/ui/fuentes.css (offline). Acá, para abrir el HTML suelto: -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500&family=Share+Tech+Mono&display=swap">
+<style>body{margin:0}/* Generado por scripts/generar-css.mjs — no editar a mano. */
+.ptr-root {
+  --ptr-encabezado: #10371E;
+  --ptr-encabezado-texto: #FFFFFF;
+  --ptr-encabezado-subtitulo: #CFE6D5;
+  --ptr-tablero-fondo: #050C08;
+  --ptr-tablero-digitos: #F2C230;
+  --ptr-pizarron: #1C3A28;
+  --ptr-pizarron-marco: #6B4B2A;
+  --ptr-pizarron-tiza: #EEF2E8;
+  --ptr-pasto-a: #2F7D3A;
+  --ptr-pasto-b: #378B4B;
+  --ptr-linea-cancha: #F4F1E8;
+  --ptr-trofeo: #C79A12;
+  --ptr-fuente-condensada: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --ptr-fuente-texto: 'Barlow', system-ui, sans-serif;
+  --ptr-fuente-tablero: 'Share Tech Mono', ui-monospace, monospace;
+  --ptr-cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'24'%20height%3D'24'%20viewBox%3D'0%200%20100%20100'%3E%3Cdefs%3E%3CclipPath%20id%3D'c'%3E%3Ccircle%20cx%3D'50'%20cy%3D'50'%20r%3D'46'%2F%3E%3C%2FclipPath%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D'50'%20cy%3D'50'%20r%3D'47'%20fill%3D'%23fff'%20stroke%3D'%23111'%20stroke-width%3D'4'%2F%3E%3Cg%20clip-path%3D'url(%23c)'%3E%3Cpolygon%20points%3D'50%2C35%2064.3%2C45.4%2058.8%2C62.1%2041.2%2C62.1%2035.7%2C45.4'%20fill%3D'%23111'%2F%3E%3Cpolygon%20points%3D'68.8%2C24.1%2063.7%2C8.5%2077%2C-1.2%2090.4%2C8.5%2085.3%2C24.1'%20fill%3D'%23111'%2F%3E%3Cpolygon%20points%3D'80.4%2C59.9%2093.7%2C50.2%20107.1%2C59.9%20102%2C75.5%2085.5%2C75.5'%20fill%3D'%23111'%2F%3E%3Cpolygon%20points%3D'50%2C82%2063.3%2C91.7%2058.2%2C107.3%2041.8%2C107.3%2036.7%2C91.7'%20fill%3D'%23111'%2F%3E%3Cpolygon%20points%3D'19.6%2C59.9%2014.5%2C75.5%20-2%2C75.5%20-7.1%2C59.9%206.3%2C50.2'%20fill%3D'%23111'%2F%3E%3Cpolygon%20points%3D'31.2%2C24.1%2014.7%2C24.1%209.6%2C8.5%2023%2C-1.2%2036.3%2C8.5'%20fill%3D'%23111'%2F%3E%3Cline%20x1%3D'50'%20y1%3D'35'%20x2%3D'50'%20y2%3D'20'%20stroke%3D'%23111'%20stroke-width%3D'3'%2F%3E%3Cline%20x1%3D'50'%20y1%3D'20'%20x2%3D'72.3'%20y2%3D'19.3'%20stroke%3D'%23111'%20stroke-width%3D'3'%2F%3E%3Cline%20x1%3D'50'%20y1%3D'20'%20x2%3D'27.7'%20y2%3D'19.3'%20stroke%3D'%23111'%20stroke-width%3D'3'%2F%3E%3Cline%20x1%3D'64.3'%20y1%3D'45.4'%20x2%3D'78.5'%20y2%3D'40.7'%20stroke%3D'%23111'%20stroke-width%3D'3'%2F%3E%3Cline%20x1%3D'78.5'%20y1%3D'40.7'%20x2%3D'86.1'%20y2%3D'61.7'%20stroke%3D'%23111'%20stroke-width%3D'3'%2F%3E%3Cline%20x1%3D'78.5'%20y1%3D'40.7'%20x2%3D'72.3'%20y2%3D'19.3'%20stroke%3D'%23111'%20stroke-width%3D'3'%2F%3E%3Cline%20x1%3D'58.8'%20y1%3D'62.1'%20x2%3D'67.6'%20y2%3D'74.3'%20stroke%3D'%23111'%20stroke-width%3D'3'%2F%3E%3Cline%20x1%3D'67.6'%20y1%3D'74.3'%20x2%3D'50'%20y2%3D'88'%20stroke%3D'%23111'%20stroke-width%3D'3'%2F%3E%3Cline%20x1%3D'67.6'%20y1%3D'74.3'%20x2%3D'86.1'%20y2%3D'61.7'%20stroke%3D'%23111'%20stroke-width%3D'3'%2F%3E%3Cline%20x1%3D'41.2'%20y1%3D'62.1'%20x2%3D'32.4'%20y2%3D'74.3'%20stroke%3D'%23111'%20stroke-width%3D'3'%2F%3E%3Cline%20x1%3D'32.4'%20y1%3D'74.3'%20x2%3D'13.9'%20y2%3D'61.7'%20stroke%3D'%23111'%20stroke-width%3D'3'%2F%3E%3Cline%20x1%3D'32.4'%20y1%3D'74.3'%20x2%3D'50'%20y2%3D'88'%20stroke%3D'%23111'%20stroke-width%3D'3'%2F%3E%3Cline%20x1%3D'35.7'%20y1%3D'45.4'%20x2%3D'21.5'%20y2%3D'40.7'%20stroke%3D'%23111'%20stroke-width%3D'3'%2F%3E%3Cline%20x1%3D'21.5'%20y1%3D'40.7'%20x2%3D'27.7'%20y2%3D'19.3'%20stroke%3D'%23111'%20stroke-width%3D'3'%2F%3E%3Cline%20x1%3D'21.5'%20y1%3D'40.7'%20x2%3D'13.9'%20y2%3D'61.7'%20stroke%3D'%23111'%20stroke-width%3D'3'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 12 12, pointer;
+  --ptr-pelota: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'44'%20height%3D'44'%20viewBox%3D'0%200%20100%20100'%3E%3Cdefs%3E%3CclipPath%20id%3D'c'%3E%3Ccircle%20cx%3D'50'%20cy%3D'50'%20r%3D'46'%2F%3E%3C%2FclipPath%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D'50'%20cy%3D'50'%20r%3D'47'%20fill%3D'%23fff'%20stroke%3D'%23111'%20stroke-width%3D'4'%2F%3E%3Cg%20clip-path%3D'url(%23c)'%3E%3Cpolygon%20points%3D'50%2C35%2064.3%2C45.4%2058.8%2C62.1%2041.2%2C62.1%2035.7%2C45.4'%20fill%3D'%23111'%2F%3E%3Cpolygon%20points%3D'68.8%2C24.1%2063.7%2C8.5%2077%2C-1.2%2090.4%2C8.5%2085.3%2C24.1'%20fill%3D'%23111'%2F%3E%3Cpolygon%20points%3D'80.4%2C59.9%2093.7%2C50.2%20107.1%2C59.9%20102%2C75.5%2085.5%2C75.5'%20fill%3D'%23111'%2F%3E%3Cpolygon%20points%3D'50%2C82%2063.3%2C91.7%2058.2%2C107.3%2041.8%2C107.3%2036.7%2C91.7'%20fill%3D'%23111'%2F%3E%3Cpolygon%20points%3D'19.6%2C59.9%2014.5%2C75.5%20-2%2C75.5%20-7.1%2C59.9%206.3%2C50.2'%20fill%3D'%23111'%2F%3E%3Cpolygon%20points%3D'31.2%2C24.1%2014.7%2C24.1%209.6%2C8.5%2023%2C-1.2%2036.3%2C8.5'%20fill%3D'%23111'%2F%3E%3Cline%20x1%3D'50'%20y1%3D'35'%20x2%3D'50'%20y2%3D'20'%20stroke%3D'%23111'%20stroke-width%3D'3'%2F%3E%3Cline%20x1%3D'50'%20y1%3D'20'%20x2%3D'72.3'%20y2%3D'19.3'%20stroke%3D'%23111'%20stroke-width%3D'3'%2F%3E%3Cline%20x1%3D'50'%20y1%3D'20'%20x2%3D'27.7'%20y2%3D'19.3'%20stroke%3D'%23111'%20stroke-width%3D'3'%2F%3E%3Cline%20x1%3D'64.3'%20y1%3D'45.4'%20x2%3D'78.5'%20y2%3D'40.7'%20stroke%3D'%23111'%20stroke-width%3D'3'%2F%3E%3Cline%20x1%3D'78.5'%20y1%3D'40.7'%20x2%3D'86.1'%20y2%3D'61.7'%20stroke%3D'%23111'%20stroke-width%3D'3'%2F%3E%3Cline%20x1%3D'78.5'%20y1%3D'40.7'%20x2%3D'72.3'%20y2%3D'19.3'%20stroke%3D'%23111'%20stroke-width%3D'3'%2F%3E%3Cline%20x1%3D'58.8'%20y1%3D'62.1'%20x2%3D'67.6'%20y2%3D'74.3'%20stroke%3D'%23111'%20stroke-width%3D'3'%2F%3E%3Cline%20x1%3D'67.6'%20y1%3D'74.3'%20x2%3D'50'%20y2%3D'88'%20stroke%3D'%23111'%20stroke-width%3D'3'%2F%3E%3Cline%20x1%3D'67.6'%20y1%3D'74.3'%20x2%3D'86.1'%20y2%3D'61.7'%20stroke%3D'%23111'%20stroke-width%3D'3'%2F%3E%3Cline%20x1%3D'41.2'%20y1%3D'62.1'%20x2%3D'32.4'%20y2%3D'74.3'%20stroke%3D'%23111'%20stroke-width%3D'3'%2F%3E%3Cline%20x1%3D'32.4'%20y1%3D'74.3'%20x2%3D'13.9'%20y2%3D'61.7'%20stroke%3D'%23111'%20stroke-width%3D'3'%2F%3E%3Cline%20x1%3D'32.4'%20y1%3D'74.3'%20x2%3D'50'%20y2%3D'88'%20stroke%3D'%23111'%20stroke-width%3D'3'%2F%3E%3Cline%20x1%3D'35.7'%20y1%3D'45.4'%20x2%3D'21.5'%20y2%3D'40.7'%20stroke%3D'%23111'%20stroke-width%3D'3'%2F%3E%3Cline%20x1%3D'21.5'%20y1%3D'40.7'%20x2%3D'27.7'%20y2%3D'19.3'%20stroke%3D'%23111'%20stroke-width%3D'3'%2F%3E%3Cline%20x1%3D'21.5'%20y1%3D'40.7'%20x2%3D'13.9'%20y2%3D'61.7'%20stroke%3D'%23111'%20stroke-width%3D'3'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --ptr-desgaste: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'110'%20height%3D'110'%3E%3Cfilter%20id%3D'w'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'1.1'%20numOctaves%3D'2'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20-1.7%200%200%200%201.8'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'110'%20height%3D'110'%20filter%3D'url(%23w)'%2F%3E%3C%2Fsvg%3E");
+  --ptr-papel: #E4DDC9;
+  --ptr-tarjeta: #FBF8EF;
+  --ptr-tinta: #0F2016;
+  --ptr-tinta-suave: #435047;
+  --ptr-linea: #B3AA92;
+  --ptr-cal: #B0A78E;
+  --ptr-borde-control: #7F7862;
+  --ptr-cesped: #2F7D3A;
+  --ptr-verde-profundo: #10371E;
+  --ptr-seleccion: #10371E;
+  --ptr-amarillo: #E9B824;
+  --ptr-libre: #236B2F;
+  --ptr-reservada: #8A5208;
+  --ptr-en-juego: #B3261E;
+  --ptr-en-juego-texto: #FFFFFF;
+  --ptr-en-juego-sello: #B3261E;
+  --ptr-torneo: #1B5394;
+  --ptr-texto-sobre-estado: #FFFFFF;
+  --ptr-boton: #1D6531;
+  --ptr-boton-hover: #174F27;
+  --ptr-boton-texto: #FFFFFF;
+  --ptr-nav-fondo: #163F26;
+  --ptr-nav-texto: #DCE8DE;
+  --ptr-nav-activo-fondo: #E9B824;
+  --ptr-nav-activo-texto: #10371E;
+  --ptr-tex-red: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'36'%20height%3D'62.35'%20viewBox%3D'0%200%2024%2041.57'%3E%3Cpath%20d%3D'M0%206.93L12%200L24%206.93M0%206.93V20.78L12%2027.71L24%2020.78V6.93M12%2027.71V41.57'%20fill%3D'none'%20stroke%3D'%2310371E'%20stroke-opacity%3D'0.16'%20stroke-width%3D'1.1'%2F%3E%3C%2Fsvg%3E");
+  --ptr-tex-grano: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'180'%20height%3D'180'%3E%3Cfilter%20id%3D'g'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.85'%20numOctaves%3D'2'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200.12%200'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'180'%20height%3D'180'%20filter%3D'url(%23g)'%2F%3E%3C%2Fsvg%3E");
+}
+
+.ptr-root[data-tema='noche'] {
+  --ptr-papel: #0A110D;
+  --ptr-tarjeta: #121D17;
+  --ptr-tinta: #E9F0EA;
+  --ptr-tinta-suave: #A2B4A7;
+  --ptr-linea: #22382B;
+  --ptr-cal: rgba(255,255,255,0.16);
+  --ptr-borde-control: #3A5444;
+  --ptr-cesped: #2B7A3D;
+  --ptr-verde-profundo: #10371E;
+  --ptr-seleccion: #1B4A2C;
+  --ptr-amarillo: #F2C230;
+  --ptr-libre: #62D27D;
+  --ptr-reservada: #F2B84B;
+  --ptr-en-juego: #D23F33;
+  --ptr-en-juego-texto: #FFFFFF;
+  --ptr-en-juego-sello: #FF7B6E;
+  --ptr-torneo: #82B8F7;
+  --ptr-texto-sobre-estado: #08100B;
+  --ptr-boton: #23683A;
+  --ptr-boton-hover: #2B7A44;
+  --ptr-boton-texto: #FFFFFF;
+  --ptr-nav-fondo: #0F2418;
+  --ptr-nav-texto: #DCE8DE;
+  --ptr-nav-activo-fondo: #F2C230;
+  --ptr-nav-activo-texto: #10371E;
+  --ptr-tex-red: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'36'%20height%3D'62.35'%20viewBox%3D'0%200%2024%2041.57'%3E%3Cpath%20d%3D'M0%206.93L12%200L24%206.93M0%206.93V20.78L12%2027.71L24%2020.78V6.93M12%2027.71V41.57'%20fill%3D'none'%20stroke%3D'%231F3D2B'%20stroke-opacity%3D'0.95'%20stroke-width%3D'0.9'%2F%3E%3C%2Fsvg%3E");
+  --ptr-tex-grano: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'180'%20height%3D'180'%3E%3Cfilter%20id%3D'g'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.85'%20numOctaves%3D'2'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%201%200%200%200%200%201%200%200%200%200%201%200%200%200%200.05%200'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'180'%20height%3D'180'%20filter%3D'url(%23g)'%2F%3E%3C%2Fsvg%3E");
+}
+
+/* ==========================================================================
+   Sistema visual Potrero — clases base
+   Las variables --ptr-* y las texturas se generan en scripts/generar-css.mjs.
+   Todas las clases cuelgan de .ptr-root para no pisar estilos ajenos.
+   ========================================================================== */
+
+/* ---------- Raíz y superficies ---------- */
+
+.ptr-root {
+  color-scheme: light;
+  font-family: var(--ptr-fuente-texto);
+  font-size: 14px;
+  color: var(--ptr-tinta);
+  background-color: var(--ptr-papel);
+  background-image: var(--ptr-tex-grano), var(--ptr-tex-red);
+}
+.ptr-root[data-tema='noche'] { color-scheme: dark; }
+.ptr-root *, .ptr-root *::before, .ptr-root *::after { box-sizing: border-box; }
+
+.ptr-cond { font-family: var(--ptr-fuente-condensada); font-weight: 600; }
+.ptr-led { font-family: var(--ptr-fuente-tablero); font-variant-numeric: tabular-nums; }
+.ptr-suave { color: var(--ptr-tinta-suave); }
+
+.ptr-tarjeta {
+  background-color: var(--ptr-tarjeta);
+  border: 1px solid var(--ptr-linea);
+  border-radius: 4px;
+  color: var(--ptr-tinta);
+}
+.ptr-tarjeta--acento { border-top: 4px solid var(--ptr-amarillo); }
+.ptr-tarjeta--lateral { border-left: 4px solid var(--ptr-cesped); }
+
+/* Costura de pelota de cuero / escudo bordado */
+.ptr-costura {
+  position: relative;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -3px 6px rgba(0, 0, 0, 0.14);
+}
+.ptr-costura::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px dashed currentColor;
+  opacity: 0.25;
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+/* Reflectores: solo en modo noche */
+.ptr-root[data-tema='noche'] .ptr-reflector {
+  background-image: radial-gradient(130% 75% at 50% -25%, rgba(255, 248, 225, 0.24), rgba(255, 248, 225, 0) 62%);
+}
+
+/* ---------- Puntero con pelota ---------- */
+
+.ptr-root :is(button, a[href], [role='button'], [role='tab'], select, summary, label[for],
+  input[type='color'], input[type='file'], input[type='checkbox'], input[type='radio'], .ptr-clickeable):not(:disabled) {
+  cursor: var(--ptr-cursor);
+}
+
+.ptr-pique {
+  position: fixed;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  pointer-events: none;
+  z-index: 9999;
+  background: var(--ptr-pelota) center / contain no-repeat;
+  animation: ptr-pique 520ms cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+@keyframes ptr-pique {
+  0% { transform: scale(0.4) rotate(0deg); opacity: 1; }
+  45% { transform: translateY(-14px) scale(1) rotate(160deg); opacity: 1; }
+  100% { transform: translateY(0) scale(0.7) rotate(300deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ptr-pique { animation: none; opacity: 0; }
+}
+
+/* ---------- Foco visible (teclado) ---------- */
+
+.ptr-root :is(button, a, input, select, [tabindex]):focus-visible {
+  outline: 3px solid var(--ptr-amarillo);
+  outline-offset: 2px;
+}
+
+/* ---------- Encabezado del club ---------- */
+
+.ptr-encabezado {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  color: var(--ptr-encabezado-texto);
+  border-bottom: 2px solid #ede8d8;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0, rgba(255, 255, 255, 0) 42%, rgba(0, 0, 0, 0.22) 100%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.045) 0 46px, rgba(0, 0, 0, 0.06) 46px 92px),
+    var(--ptr-encabezado);
+}
+.ptr-encabezado__titulo { font-family: var(--ptr-fuente-condensada); font-weight: 600; font-size: 27px; line-height: 1; letter-spacing: 0.02em; }
+.ptr-encabezado__subtitulo { font-size: 12px; color: var(--ptr-encabezado-subtitulo); margin-top: 2px; }
+
+.ptr-escudo-club {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--ptr-amarillo);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 4px rgba(16, 55, 30, 0.3);
+}
+.ptr-escudo-club img { width: 100%; height: 100%; object-fit: cover; }
+
+.ptr-tablero {
+  background: var(--ptr-tablero-fondo);
+  border: 1px solid #2a3b30;
+  border-radius: 4px;
+  padding: 4px 10px;
+  text-align: right;
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.8);
+}
+.ptr-tablero__fecha { font-family: var(--ptr-fuente-condensada); font-weight: 600; font-size: 11px; letter-spacing: 0.12em; color: #9db8a5; text-transform: uppercase; }
+.ptr-tablero__hora { font-family: var(--ptr-fuente-tablero); font-variant-numeric: tabular-nums; font-size: 24px; line-height: 1; color: var(--ptr-tablero-digitos); }
+
+.ptr-boton-encabezado {
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  color: #fff;
+  border-radius: 4px;
+  padding: 6px 10px;
+  font: 500 13px var(--ptr-fuente-texto);
+}
+.ptr-boton-encabezado:hover { background: rgba(255, 255, 255, 0.16); }
+
+/* ---------- Navegación ---------- */
+
+.ptr-nav { display: flex; background: var(--ptr-nav-fondo); border-bottom: 3px solid var(--ptr-amarillo); }
+.ptr-nav__item {
+  flex: 1;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: var(--ptr-nav-texto);
+  padding: 10px 6px;
+  font: 600 18px var(--ptr-fuente-condensada);
+  letter-spacing: 0.04em;
+}
+.ptr-nav__item:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.ptr-nav__item[aria-selected='true'] { background: var(--ptr-nav-activo-fondo); color: var(--ptr-nav-activo-texto); }
+
+/* ---------- Botones y campos ---------- */
+
+.ptr-boton {
+  background-color: var(--ptr-boton);
+  color: var(--ptr-boton-texto);
+  border: 1px solid var(--ptr-boton-hover);
+  border-radius: 4px;
+  padding: 8px 14px;
+  font: 500 14px var(--ptr-fuente-texto);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.ptr-boton:hover:not(:disabled) { background-color: var(--ptr-boton-hover); }
+.ptr-boton--secundario { background-color: var(--ptr-tarjeta); color: var(--ptr-tinta); border-color: var(--ptr-borde-control); }
+.ptr-boton--secundario:hover:not(:disabled) { background-color: color-mix(in srgb, var(--ptr-cesped) 12%, var(--ptr-tarjeta)); }
+.ptr-boton--grande { font: 600 20px var(--ptr-fuente-condensada); letter-spacing: 0.06em; padding: 10px 26px; background-color: var(--ptr-verde-profundo); }
+.ptr-boton:disabled { opacity: 0.55; }
+
+.ptr-campo {
+  background: var(--ptr-tarjeta);
+  color: var(--ptr-tinta);
+  border: 1px solid var(--ptr-borde-control);
+  border-radius: 4px;
+  height: 34px;
+  padding: 0 8px;
+  font: 400 14px var(--ptr-fuente-texto);
+}
+.ptr-campo::placeholder { color: var(--ptr-tinta-suave); opacity: 1; }
+.ptr-campo[aria-invalid='true'] { border-color: var(--ptr-en-juego-sello); }
+
+.ptr-etiqueta {
+  font: 600 12px var(--ptr-fuente-condensada);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ptr-tinta-suave);
+  margin: 10px 0 5px;
+  display: block;
+}
+.ptr-error { color: var(--ptr-en-juego-sello); font-size: 13px; margin-top: 6px; }
+
+.ptr-chip {
+  border: 1px solid var(--ptr-borde-control);
+  background: var(--ptr-tarjeta);
+  color: var(--ptr-tinta);
+  border-radius: 4px;
+  padding: 5px 10px;
+  font: 600 15px var(--ptr-fuente-condensada);
+}
+.ptr-chip[aria-pressed='true'] { background: var(--ptr-seleccion); color: #fff; border-color: var(--ptr-seleccion); }
+
+/* ---------- Sellos de planilla ---------- */
+
+.ptr-sello {
+  display: inline-block;
+  font: 600 11px/1.45 var(--ptr-fuente-condensada);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0 6px;
+  border: 3px double currentColor;
+  border-radius: 4px;
+  transform: rotate(-2deg);
+  -webkit-mask-image: var(--ptr-desgaste);
+  mask-image: var(--ptr-desgaste);
+  -webkit-mask-size: 110px;
+  mask-size: 110px;
+}
+.ptr-sello--inclinado { transform: rotate(1.5deg); }
+.ptr-sello[data-tono='libre'], .ptr-sello[data-tono='pagado'], .ptr-sello[data-tono='ganado'] { color: var(--ptr-libre); }
+.ptr-sello[data-tono='reservada'], .ptr-sello[data-tono='pendiente'] { color: var(--ptr-reservada); }
+.ptr-sello[data-tono='en-juego'], .ptr-sello[data-tono='perdido'] { color: var(--ptr-en-juego-sello); }
+.ptr-sello[data-tono='torneo'] { color: var(--ptr-torneo); }
+.ptr-sello[data-tono='empatado'] { color: var(--ptr-tinta-suave); }
+
+/* ---------- Agenda ---------- */
+
+.ptr-dia {
+  flex: 1;
+  background-color: var(--ptr-tarjeta);
+  border: 1px solid var(--ptr-linea);
+  border-radius: 4px;
+  padding: 4px 0 6px;
+  text-align: center;
+  color: var(--ptr-tinta);
+}
+.ptr-dia__numero { font: 600 22px/1.05 var(--ptr-fuente-condensada); display: block; }
+.ptr-dia__detalle { font-size: 11px; color: var(--ptr-tinta-suave); }
+.ptr-dia[aria-selected='true'] { background-color: var(--ptr-seleccion); border-color: var(--ptr-seleccion); color: #fff; }
+.ptr-dia[aria-selected='true'] .ptr-dia__detalle { color: var(--ptr-amarillo); }
+
+.ptr-grilla {
+  display: grid;
+  gap: 2px;
+  padding: 2px;
+  background: var(--ptr-cal);
+  border-radius: 3px;
+  outline: 1px solid var(--ptr-cal);
+  outline-offset: 2px;
+}
+.ptr-grilla > * { background-color: var(--ptr-tarjeta); }
+.ptr-grilla__hora { font: 600 17px var(--ptr-fuente-condensada); text-align: center; padding: 4px 0; }
+.ptr-celda {
+  min-height: 42px;
+  border: 0;
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font: 500 12px var(--ptr-fuente-texto);
+  color: var(--ptr-tinta);
+}
+.ptr-celda[data-estado='libre'] { color: var(--ptr-libre); }
+.ptr-celda[data-estado='libre']:hover { background-color: color-mix(in srgb, var(--ptr-libre) 12%, var(--ptr-tarjeta)); }
+.ptr-celda[data-estado='reservada'] { background-color: color-mix(in srgb, var(--ptr-reservada) 18%, var(--ptr-tarjeta)); color: var(--ptr-reservada); }
+.ptr-celda[data-estado='en-juego'] { background-color: var(--ptr-en-juego); color: var(--ptr-en-juego-texto); }
+.ptr-celda[data-estado='torneo'] { background-color: color-mix(in srgb, var(--ptr-torneo) 18%, var(--ptr-tarjeta)); color: var(--ptr-torneo); }
+
+/* ---------- Tablas (posiciones, caja) ---------- */
+
+.ptr-tabla { width: 100%; border-collapse: collapse; font-size: 14px; color: var(--ptr-tinta); }
+.ptr-tabla :is(td, th) { padding: 7px 6px; border-bottom: 3px double var(--ptr-cal); text-align: left; font-weight: 400; }
+.ptr-tabla th { color: var(--ptr-tinta-suave); font: 600 12px var(--ptr-fuente-condensada); letter-spacing: 0.1em; text-transform: uppercase; }
+.ptr-tabla :is(td, th).ptr-num { font-family: var(--ptr-fuente-tablero); font-variant-numeric: tabular-nums; text-align: right; }
+
+/* ---------- Torneo: formatos y pizarrón ---------- */
+
+.ptr-opcion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px;
+  text-align: center;
+  color: var(--ptr-tinta);
+  background-color: var(--ptr-tarjeta);
+  border: 1px solid var(--ptr-linea);
+  border-radius: 4px;
+}
+.ptr-opcion[aria-pressed='true'] { border: 2px solid var(--ptr-amarillo); background-color: color-mix(in srgb, var(--ptr-amarillo) 16%, var(--ptr-tarjeta)); }
+
+.ptr-pizarron {
+  background: var(--ptr-pizarron);
+  color: var(--ptr-pizarron-tiza);
+  border: 6px solid var(--ptr-pizarron-marco);
+  border-radius: 4px;
+  padding: 14px;
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.35);
+}
+.ptr-pizarron__linea {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px dashed rgba(238, 242, 232, 0.3);
+}
+.ptr-pizarron__resalte { color: var(--ptr-tablero-digitos); }
+</style></head>
+<body><div class="ptr-root" data-tema="dia" id="app" style="min-height:100vh"><header class="ptr-encabezado"><div class="ptr-escudo-club"><svg width="44" height="44" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="_R_5_"><circle cx="50" cy="50" r="46"></circle></clipPath></defs><circle cx="50" cy="50" r="47" fill="#fff" stroke="#111" stroke-width="4"></circle><g clip-path="url(#_R_5_)"><polygon points="50,35 64.3,45.4 58.8,62.1 41.2,62.1 35.7,45.4" fill="#111"></polygon><polygon points="68.8,24.1 63.7,8.5 77,-1.2 90.4,8.5 85.3,24.1" fill="#111"></polygon><polygon points="80.4,59.9 93.7,50.2 107.1,59.9 102,75.5 85.5,75.5" fill="#111"></polygon><polygon points="50,82 63.3,91.7 58.2,107.3 41.8,107.3 36.7,91.7" fill="#111"></polygon><polygon points="19.6,59.9 14.5,75.5 -2,75.5 -7.1,59.9 6.3,50.2" fill="#111"></polygon><polygon points="31.2,24.1 14.7,24.1 9.6,8.5 23,-1.2 36.3,8.5" fill="#111"></polygon><line x1="50" y1="35" x2="50" y2="20" stroke="#111" stroke-width="3"></line><line x1="50" y1="20" x2="72.3" y2="19.3" stroke="#111" stroke-width="3"></line><line x1="50" y1="20" x2="27.7" y2="19.3" stroke="#111" stroke-width="3"></line><line x1="64.3" y1="45.4" x2="78.5" y2="40.7" stroke="#111" stroke-width="3"></line><line x1="78.5" y1="40.7" x2="86.1" y2="61.7" stroke="#111" stroke-width="3"></line><line x1="78.5" y1="40.7" x2="72.3" y2="19.3" stroke="#111" stroke-width="3"></line><line x1="58.8" y1="62.1" x2="67.6" y2="74.3" stroke="#111" stroke-width="3"></line><line x1="67.6" y1="74.3" x2="50" y2="88" stroke="#111" stroke-width="3"></line><line x1="67.6" y1="74.3" x2="86.1" y2="61.7" stroke="#111" stroke-width="3"></line><line x1="41.2" y1="62.1" x2="32.4" y2="74.3" stroke="#111" stroke-width="3"></line><line x1="32.4" y1="74.3" x2="13.9" y2="61.7" stroke="#111" stroke-width="3"></line><line x1="32.4" y1="74.3" x2="50" y2="88" stroke="#111" stroke-width="3"></line><line x1="35.7" y1="45.4" x2="21.5" y2="40.7" stroke="#111" stroke-width="3"></line><line x1="21.5" y1="40.7" x2="27.7" y2="19.3" stroke="#111" stroke-width="3"></line><line x1="21.5" y1="40.7" x2="13.9" y2="61.7" stroke="#111" stroke-width="3"></line></g></svg></div><div style="flex:1;min-width:0"><div class="ptr-encabezado__titulo">Complejo El Potrero</div><div class="ptr-encabezado__subtitulo">Fútbol 5 · 6 · 7 · 9 — Sistema de gestión</div></div><div class="ptr-tablero" aria-label="Lun 14/12, 16:55"><div class="ptr-tablero__fecha">Lun 14/12</div><div class="ptr-tablero__hora">16:55</div></div><button type="button" class="ptr-boton-encabezado" id="tema">Modo noche</button></header><nav class="ptr-nav" role="tablist" aria-label="Secciones"><button type="button" role="tab" aria-selected="true" tabindex="0" class="ptr-nav__item"> Agenda</button><button type="button" role="tab" aria-selected="false" tabindex="-1" class="ptr-nav__item"> Canchas</button><button type="button" role="tab" aria-selected="false" tabindex="-1" class="ptr-nav__item"> Torneo</button><button type="button" role="tab" aria-selected="false" tabindex="-1" class="ptr-nav__item"> Caja</button></nav><main style="padding:16px;max-width:980px;margin:0 auto"><section style="margin-bottom:22px"><div class="ptr-etiqueta">Botones (pasá el mouse: puntero con pelota · hacé click: la pelota pica)</div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="ptr-boton ptr-costura">Recordar por WhatsApp</button><button type="button" class="ptr-boton ptr-boton--secundario">Cobrar con QR en el posnet</button><button type="button" class="ptr-boton ptr-boton--grande ptr-costura">Iniciar campeonato</button><button type="button" aria-pressed="true" class="ptr-chip">F5</button><button type="button" aria-pressed="false" class="ptr-chip">F7</button></div></section><section style="margin-bottom:22px"><div class="ptr-etiqueta">Sellos de planilla</div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="ptr-sello" data-tono="libre">libre</span><span class="ptr-sello ptr-sello--inclinado" data-tono="reservada">reservada</span><span class="ptr-sello" data-tono="en-juego">en juego</span><span class="ptr-sello ptr-sello--inclinado" data-tono="torneo">torneo</span><span class="ptr-sello" data-tono="pagado">pagado</span><span class="ptr-sello ptr-sello--inclinado" data-tono="pendiente">pendiente</span><span style="display:inline-flex;gap:2px"><span title="Ganado"><span class="ptr-sello" data-tono="ganado">G</span></span><span title="Empatado"><span class="ptr-sello ptr-sello--inclinado" data-tono="empatado">E</span></span><span title="Perdido"><span class="ptr-sello" data-tono="perdido">P</span></span><span title="Ganado"><span class="ptr-sello ptr-sello--inclinado" data-tono="ganado">G</span></span></span></div></section><section style="margin-bottom:22px"><div class="ptr-etiqueta">Agenda</div><div class="ptr-grilla" style="grid-template-columns:92px repeat(6, minmax(0, 1fr))"><div></div><div class="ptr-grilla__hora">18:00</div><div class="ptr-grilla__hora">19:00</div><div class="ptr-grilla__hora">20:00</div><div class="ptr-grilla__hora">21:00</div><div class="ptr-grilla__hora">22:00</div><div class="ptr-grilla__hora">23:00</div><div class="ptr-cond" style="padding:0 6px;display:flex;align-items:center">Cancha 1</div><button class="ptr-celda" data-estado="libre">+</button><button class="ptr-celda ptr-costura" data-estado="reservada">García</button><button class="ptr-celda" data-estado="libre">+</button><button class="ptr-celda ptr-costura ptr-reflector" data-estado="en-juego"><svg width="14" height="14" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="_R_b4f_"><circle cx="50" cy="50" r="46"></circle></clipPath></defs><circle cx="50" cy="50" r="47" fill="#fff" stroke="#111" stroke-width="4"></circle><g clip-path="url(#_R_b4f_)"><polygon points="50,35 64.3,45.4 58.8,62.1 41.2,62.1 35.7,45.4" fill="#111"></polygon><polygon points="68.8,24.1 63.7,8.5 77,-1.2 90.4,8.5 85.3,24.1" fill="#111"></polygon><polygon points="80.4,59.9 93.7,50.2 107.1,59.9 102,75.5 85.5,75.5" fill="#111"></polygon><polygon points="50,82 63.3,91.7 58.2,107.3 41.8,107.3 36.7,91.7" fill="#111"></polygon><polygon points="19.6,59.9 14.5,75.5 -2,75.5 -7.1,59.9 6.3,50.2" fill="#111"></polygon><polygon points="31.2,24.1 14.7,24.1 9.6,8.5 23,-1.2 36.3,8.5" fill="#111"></polygon><line x1="50" y1="35" x2="50" y2="20" stroke="#111" stroke-width="3"></line><line x1="50" y1="20" x2="72.3" y2="19.3" stroke="#111" stroke-width="3"></line><line x1="50" y1="20" x2="27.7" y2="19.3" stroke="#111" stroke-width="3"></line><line x1="64.3" y1="45.4" x2="78.5" y2="40.7" stroke="#111" stroke-width="3"></line><line x1="78.5" y1="40.7" x2="86.1" y2="61.7" stroke="#111" stroke-width="3"></line><line x1="78.5" y1="40.7" x2="72.3" y2="19.3" stroke="#111" stroke-width="3"></line><line x1="58.8" y1="62.1" x2="67.6" y2="74.3" stroke="#111" stroke-width="3"></line><line x1="67.6" y1="74.3" x2="50" y2="88" stroke="#111" stroke-width="3"></line><line x1="67.6" y1="74.3" x2="86.1" y2="61.7" stroke="#111" stroke-width="3"></line><line x1="41.2" y1="62.1" x2="32.4" y2="74.3" stroke="#111" stroke-width="3"></line><line x1="32.4" y1="74.3" x2="13.9" y2="61.7" stroke="#111" stroke-width="3"></line><line x1="32.4" y1="74.3" x2="50" y2="88" stroke="#111" stroke-width="3"></line><line x1="35.7" y1="45.4" x2="21.5" y2="40.7" stroke="#111" stroke-width="3"></line><line x1="21.5" y1="40.7" x2="27.7" y2="19.3" stroke="#111" stroke-width="3"></line><line x1="21.5" y1="40.7" x2="13.9" y2="61.7" stroke="#111" stroke-width="3"></line></g></svg>Ruiz</button><button class="ptr-celda" data-estado="libre">+</button><button class="ptr-celda" data-estado="libre">+</button><div class="ptr-cond" style="padding:0 6px;display:flex;align-items:center">Cancha 2</div><button class="ptr-celda" data-estado="libre">+</button><button class="ptr-celda ptr-costura" data-estado="reservada">García</button><button class="ptr-celda" data-estado="libre">+</button><button class="ptr-celda" data-estado="libre">+</button><button class="ptr-celda ptr-costura" data-estado="reservada">García</button><button class="ptr-celda" data-estado="libre">+</button><div class="ptr-cond" style="padding:0 6px;display:flex;align-items:center">Cancha 3</div><button class="ptr-celda" data-estado="torneo">Liga</button><button class="ptr-celda" data-estado="torneo">Liga</button><button class="ptr-celda" data-estado="libre">+</button><button class="ptr-celda ptr-costura ptr-reflector" data-estado="en-juego"><svg width="14" height="14" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="_R_ekf_"><circle cx="50" cy="50" r="46"></circle></clipPath></defs><circle cx="50" cy="50" r="47" fill="#fff" stroke="#111" stroke-width="4"></circle><g clip-path="url(#_R_ekf_)"><polygon points="50,35 64.3,45.4 58.8,62.1 41.2,62.1 35.7,45.4" fill="#111"></polygon><polygon points="68.8,24.1 63.7,8.5 77,-1.2 90.4,8.5 85.3,24.1" fill="#111"></polygon><polygon points="80.4,59.9 93.7,50.2 107.1,59.9 102,75.5 85.5,75.5" fill="#111"></polygon><polygon points="50,82 63.3,91.7 58.2,107.3 41.8,107.3 36.7,91.7" fill="#111"></polygon><polygon points="19.6,59.9 14.5,75.5 -2,75.5 -7.1,59.9 6.3,50.2" fill="#111"></polygon><polygon points="31.2,24.1 14.7,24.1 9.6,8.5 23,-1.2 36.3,8.5" fill="#111"></polygon><line x1="50" y1="35" x2="50" y2="20" stroke="#111" stroke-width="3"></line><line x1="50" y1="20" x2="72.3" y2="19.3" stroke="#111" stroke-width="3"></line><line x1="50" y1="20" x2="27.7" y2="19.3" stroke="#111" stroke-width="3"></line><line x1="64.3" y1="45.4" x2="78.5" y2="40.7" stroke="#111" stroke-width="3"></line><line x1="78.5" y1="40.7" x2="86.1" y2="61.7" stroke="#111" stroke-width="3"></line><line x1="78.5" y1="40.7" x2="72.3" y2="19.3" stroke="#111" stroke-width="3"></line><line x1="58.8" y1="62.1" x2="67.6" y2="74.3" stroke="#111" stroke-width="3"></line><line x1="67.6" y1="74.3" x2="50" y2="88" stroke="#111" stroke-width="3"></line><line x1="67.6" y1="74.3" x2="86.1" y2="61.7" stroke="#111" stroke-width="3"></line><line x1="41.2" y1="62.1" x2="32.4" y2="74.3" stroke="#111" stroke-width="3"></line><line x1="32.4" y1="74.3" x2="13.9" y2="61.7" stroke="#111" stroke-width="3"></line><line x1="32.4" y1="74.3" x2="50" y2="88" stroke="#111" stroke-width="3"></line><line x1="35.7" y1="45.4" x2="21.5" y2="40.7" stroke="#111" stroke-width="3"></line><line x1="21.5" y1="40.7" x2="27.7" y2="19.3" stroke="#111" stroke-width="3"></line><line x1="21.5" y1="40.7" x2="13.9" y2="61.7" stroke="#111" stroke-width="3"></line></g></svg>Ruiz</button><button class="ptr-celda" data-estado="libre">+</button><button class="ptr-celda" data-estado="libre">+</button></div></section><section style="margin-bottom:22px"><div class="ptr-etiqueta">Campos</div><div style="display:flex;gap:10px;align-items:flex-start"><div><label class="ptr-etiqueta" for="tel">Teléfono</label><input id="tel" class="ptr-campo" placeholder="0341 15 555-1234"/></div><div><label class="ptr-etiqueta" for="nom">Nombre</label><input id="nom" class="ptr-campo" aria-invalid="true" aria-describedby="nom-error"/><div class="ptr-error" id="nom-error" role="alert">Ingresá un nombre</div></div></div></section><section style="margin-bottom:22px"><div class="ptr-etiqueta">Tabla de posiciones</div><div class="ptr-tarjeta" style="padding:8px 12px"><table class="ptr-tabla"><thead><tr><th>#</th><th>Equipo</th><th class="ptr-num">PJ</th><th class="ptr-num">Pts</th><th class="ptr-num">DG</th><th>Últimos</th></tr></thead><tbody><tr><td class="ptr-cond">1</td><td><span class="ptr-cond" style="display:inline-flex;gap:7px;align-items:center;font-size:16px"><svg width="18" height="20" viewBox="0 0 16 18" aria-hidden="true" style="flex:none"><defs><clipPath id="_R_19kn_"><path d="M1 1h14v7c0 5-4 8-7 9C5 16 1 13 1 8z"></path></clipPath></defs><g clip-path="url(#_R_19kn_)"><rect width="16" height="18" fill="#C62828"></rect><path d="M16 0V18H4z" fill="#FFFFFF"></path></g><path d="M1 1h14v7c0 5-4 8-7 9C5 16 1 13 1 8z" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="1"></path></svg>Los Pibes FC</span></td><td class="ptr-num">4</td><td class="ptr-num" style="font-size:18px">10</td><td class="ptr-num">+7</td><td><span style="display:inline-flex;gap:2px"><span title="Ganado"><span class="ptr-sello" data-tono="ganado">G</span></span><span title="Ganado"><span class="ptr-sello ptr-sello--inclinado" data-tono="ganado">G</span></span><span title="Empatado"><span class="ptr-sello" data-tono="empatado">E</span></span><span title="Ganado"><span class="ptr-sello ptr-sello--inclinado" data-tono="ganado">G</span></span></span></td></tr><tr><td class="ptr-cond">2</td><td><span class="ptr-cond" style="display:inline-flex;gap:7px;align-items:center;font-size:16px"><svg width="18" height="20" viewBox="0 0 16 18" aria-hidden="true" style="flex:none"><defs><clipPath id="_R_1akn_"><path d="M1 1h14v7c0 5-4 8-7 9C5 16 1 13 1 8z"></path></clipPath></defs><g clip-path="url(#_R_1akn_)"><rect width="16" height="18" fill="#1D5A9E"></rect><path d="M16 0V18H4z" fill="#F2C230"></path></g><path d="M1 1h14v7c0 5-4 8-7 9C5 16 1 13 1 8z" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="1"></path></svg>La Vieja Escuela</span></td><td class="ptr-num">4</td><td class="ptr-num" style="font-size:18px">9</td><td class="ptr-num">+4</td><td><span style="display:inline-flex;gap:2px"><span title="Ganado"><span class="ptr-sello" data-tono="ganado">G</span></span><span title="Perdido"><span class="ptr-sello ptr-sello--inclinado" data-tono="perdido">P</span></span><span title="Ganado"><span class="ptr-sello" data-tono="ganado">G</span></span><span title="Ganado"><span class="ptr-sello ptr-sello--inclinado" data-tono="ganado">G</span></span></span></td></tr><tr><td class="ptr-cond">3</td><td><span class="ptr-cond" style="display:inline-flex;gap:7px;align-items:center;font-size:16px"><svg width="18" height="20" viewBox="0 0 16 18" aria-hidden="true" style="flex:none"><defs><clipPath id="_R_1bkn_"><path d="M1 1h14v7c0 5-4 8-7 9C5 16 1 13 1 8z"></path></clipPath></defs><g clip-path="url(#_R_1bkn_)"><rect width="16" height="18" fill="#94590C"></rect><path d="M16 0V18H4z" fill="#FFFFFF"></path></g><path d="M1 1h14v7c0 5-4 8-7 9C5 16 1 13 1 8z" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="1"></path></svg>Deportivo Asado</span></td><td class="ptr-num">4</td><td class="ptr-num" style="font-size:18px">6</td><td class="ptr-num">0</td><td><span style="display:inline-flex;gap:2px"><span title="Perdido"><span class="ptr-sello" data-tono="perdido">P</span></span><span title="Ganado"><span class="ptr-sello ptr-sello--inclinado" data-tono="ganado">G</span></span><span title="Perdido"><span class="ptr-sello" data-tono="perdido">P</span></span><span title="Ganado"><span class="ptr-sello ptr-sello--inclinado" data-tono="ganado">G</span></span></span></td></tr></tbody></table></div></section><section style="margin-bottom:22px"><div class="ptr-etiqueta">Crear torneo: formato y trofeo</div><div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:8px"><button type="button" aria-pressed="true" class="ptr-opcion ptr-costura ptr-reflector"><svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Escudo" style="color:#C79A12"><path d="M6 4h28v13c0 10-8 16-14 19C14 33 6 27 6 17z" fill="currentColor"></path><path d="M20 10l2.5 5.5 6 .6-4.5 4 1.3 6L20 23l-5.3 3.1 1.3-6-4.5-4 6-.6z" fill="#fff"></path></svg><span class="ptr-cond" style="font-size:19px">Liga</span><span class="ptr-suave" style="font-size:12px">Todos contra todos</span></button><button type="button" aria-pressed="false" class="ptr-opcion"><svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Copa" style="color:#C79A12"><path d="M11 5h18v8a9 9 0 0 1-18 0z" fill="currentColor"></path><path d="M11 8H6a5 5 0 0 0 5 8M29 8h5a5 5 0 0 1-5 8" fill="none" stroke="currentColor" stroke-width="2.5"></path><rect x="18" y="21" width="4" height="7" fill="currentColor"></rect><rect x="12" y="28" width="16" height="6" rx="1" fill="currentColor"></rect></svg><span class="ptr-cond" style="font-size:19px">Copa</span><span class="ptr-suave" style="font-size:12px">Eliminación directa</span></button><button type="button" aria-pressed="false" class="ptr-opcion"><svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Medalla" style="color:#C79A12"><path d="M12 3h6l4 10h-6zM28 3h-6l-4 10h6z" fill="currentColor" opacity=".7"></path><circle cx="20" cy="25" r="11" fill="currentColor"></circle><circle cx="20" cy="25" r="7" fill="none" stroke="#fff" stroke-width="2"></circle></svg><span class="ptr-cond" style="font-size:19px">Grupos + Playoff</span><span class="ptr-suave" style="font-size:12px">Fase de grupos y llave</span></button></div></section><section style="margin-bottom:22px"><div class="ptr-etiqueta">Pizarrón (vista previa del fixture)</div><div class="ptr-pizarron"><div class="ptr-cond" style="display:flex;justify-content:space-between;margin-bottom:8px;letter-spacing:0.08em"><span>FECHA 1 DE 7</span><span class="ptr-pizarron__resalte">F5 · 50′ · 3/1 pts</span></div><div class="ptr-pizarron__linea"><span>Los Pibes FC</span><span class="ptr-led ptr-pizarron__resalte">vs</span><span>Rayo Barrial</span></div><div class="ptr-pizarron__linea"><span>La Vieja Escuela</span><span class="ptr-led ptr-pizarron__resalte">vs</span><span>Deportivo Asado</span></div></div></section><section style="margin-bottom:22px"><div class="ptr-etiqueta">Plano</div><svg viewBox="0 0 520 150" width="100%" style="max-width:640px;display:block;background:color-mix(in srgb, var(--ptr-cesped) 22%, var(--ptr-papel));border-radius:4px"><g transform="translate(14,14)" data-estado="en-juego"><rect x="-4" y="-4" width="148" height="88" rx="3" fill="none" style="stroke:var(--ptr-en-juego)" stroke-width="3"></rect><rect x="0" y="0" width="17.5" height="80" fill="#378B4B"></rect><rect x="17.5" y="0" width="17.5" height="80" fill="#2F7D3A"></rect><rect x="35" y="0" width="17.5" height="80" fill="#378B4B"></rect><rect x="52.5" y="0" width="17.5" height="80" fill="#2F7D3A"></rect><rect x="70" y="0" width="17.5" height="80" fill="#378B4B"></rect><rect x="87.5" y="0" width="17.5" height="80" fill="#2F7D3A"></rect><rect x="105" y="0" width="17.5" height="80" fill="#378B4B"></rect><rect x="122.5" y="0" width="17.5" height="80" fill="#2F7D3A"></rect><g fill="none" stroke="#F4F1E8" stroke-width="1.6" stroke-opacity="0.92"><rect x="4" y="4" width="132" height="72"></rect><line x1="70" y1="4" x2="70" y2="76"></line><circle cx="70" cy="40" r="13.333333333333334"></circle><rect x="4" y="20" width="17.5" height="40"></rect><rect x="118.5" y="20" width="17.5" height="40"></rect></g><rect x="0" y="27.5" width="4" height="25" fill="#fff"></rect><rect x="136" y="27.5" width="4" height="25" fill="#fff"></rect><g transform="translate(61,31)"><svg width="18" height="18" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="_R_6d3_"><circle cx="50" cy="50" r="46"></circle></clipPath></defs><circle cx="50" cy="50" r="47" fill="#fff" stroke="#111" stroke-width="4"></circle><g clip-path="url(#_R_6d3_)"><polygon points="50,35 64.3,45.4 58.8,62.1 41.2,62.1 35.7,45.4" fill="#111"></polygon><polygon points="68.8,24.1 63.7,8.5 77,-1.2 90.4,8.5 85.3,24.1" fill="#111"></polygon><polygon points="80.4,59.9 93.7,50.2 107.1,59.9 102,75.5 85.5,75.5" fill="#111"></polygon><polygon points="50,82 63.3,91.7 58.2,107.3 41.8,107.3 36.7,91.7" fill="#111"></polygon><polygon points="19.6,59.9 14.5,75.5 -2,75.5 -7.1,59.9 6.3,50.2" fill="#111"></polygon><polygon points="31.2,24.1 14.7,24.1 9.6,8.5 23,-1.2 36.3,8.5" fill="#111"></polygon><line x1="50" y1="35" x2="50" y2="20" stroke="#111" stroke-width="3"></line><line x1="50" y1="20" x2="72.3" y2="19.3" stroke="#111" stroke-width="3"></line><line x1="50" y1="20" x2="27.7" y2="19.3" stroke="#111" stroke-width="3"></line><line x1="64.3" y1="45.4" x2="78.5" y2="40.7" stroke="#111" stroke-width="3"></line><line x1="78.5" y1="40.7" x2="86.1" y2="61.7" stroke="#111" stroke-width="3"></line><line x1="78.5" y1="40.7" x2="72.3" y2="19.3" stroke="#111" stroke-width="3"></line><line x1="58.8" y1="62.1" x2="67.6" y2="74.3" stroke="#111" stroke-width="3"></line><line x1="67.6" y1="74.3" x2="50" y2="88" stroke="#111" stroke-width="3"></line><line x1="67.6" y1="74.3" x2="86.1" y2="61.7" stroke="#111" stroke-width="3"></line><line x1="41.2" y1="62.1" x2="32.4" y2="74.3" stroke="#111" stroke-width="3"></line><line x1="32.4" y1="74.3" x2="13.9" y2="61.7" stroke="#111" stroke-width="3"></line><line x1="32.4" y1="74.3" x2="50" y2="88" stroke="#111" stroke-width="3"></line><line x1="35.7" y1="45.4" x2="21.5" y2="40.7" stroke="#111" stroke-width="3"></line><line x1="21.5" y1="40.7" x2="27.7" y2="19.3" stroke="#111" stroke-width="3"></line><line x1="21.5" y1="40.7" x2="13.9" y2="61.7" stroke="#111" stroke-width="3"></line></g></svg></g><rect x="0" y="88" width="140" height="22" rx="3" style="fill:var(--ptr-en-juego)"></rect><text x="70" y="104" text-anchor="middle" style="font-family:var(--ptr-fuente-condensada);fill:var(--ptr-en-juego-texto)" font-size="13" font-weight="600">Cancha 1 · F5 · Ruiz</text></g><g transform="translate(184,14)" data-estado="reservada"><rect x="-4" y="-4" width="148" height="88" rx="3" fill="none" style="stroke:var(--ptr-reservada)" stroke-width="3" stroke-dasharray="7 4"></rect><rect x="0" y="0" width="17.5" height="80" fill="#378B4B"></rect><rect x="17.5" y="0" width="17.5" height="80" fill="#2F7D3A"></rect><rect x="35" y="0" width="17.5" height="80" fill="#378B4B"></rect><rect x="52.5" y="0" width="17.5" height="80" fill="#2F7D3A"></rect><rect x="70" y="0" width="17.5" height="80" fill="#378B4B"></rect><rect x="87.5" y="0" width="17.5" height="80" fill="#2F7D3A"></rect><rect x="105" y="0" width="17.5" height="80" fill="#378B4B"></rect><rect x="122.5" y="0" width="17.5" height="80" fill="#2F7D3A"></rect><g fill="none" stroke="#F4F1E8" stroke-width="1.6" stroke-opacity="0.92"><rect x="4" y="4" width="132" height="72"></rect><line x1="70" y1="4" x2="70" y2="76"></line><circle cx="70" cy="40" r="13.333333333333334"></circle><rect x="4" y="20" width="17.5" height="40"></rect><rect x="118.5" y="20" width="17.5" height="40"></rect></g><rect x="0" y="27.5" width="4" height="25" fill="#fff"></rect><rect x="136" y="27.5" width="4" height="25" fill="#fff"></rect><rect x="0" y="88" width="140" height="22" rx="3" style="fill:var(--ptr-reservada)"></rect><text x="70" y="104" text-anchor="middle" style="font-family:var(--ptr-fuente-condensada);fill:var(--ptr-texto-sobre-estado)" font-size="13" font-weight="600">Cancha 2 · F5 · García</text></g><g transform="translate(354,14)" data-estado="libre"><rect x="-4" y="-4" width="148" height="88" rx="3" fill="none" style="stroke:var(--ptr-libre)" stroke-width="3"></rect><rect x="0" y="0" width="17.5" height="80" fill="#378B4B"></rect><rect x="17.5" y="0" width="17.5" height="80" fill="#2F7D3A"></rect><rect x="35" y="0" width="17.5" height="80" fill="#378B4B"></rect><rect x="52.5" y="0" width="17.5" height="80" fill="#2F7D3A"></rect><rect x="70" y="0" width="17.5" height="80" fill="#378B4B"></rect><rect x="87.5" y="0" width="17.5" height="80" fill="#2F7D3A"></rect><rect x="105" y="0" width="17.5" height="80" fill="#378B4B"></rect><rect x="122.5" y="0" width="17.5" height="80" fill="#2F7D3A"></rect><g fill="none" stroke="#F4F1E8" stroke-width="1.6" stroke-opacity="0.92"><rect x="4" y="4" width="132" height="72"></rect><line x1="70" y1="4" x2="70" y2="76"></line><circle cx="70" cy="40" r="13.333333333333334"></circle><rect x="4" y="20" width="17.5" height="40"></rect><rect x="118.5" y="20" width="17.5" height="40"></rect></g><rect x="0" y="27.5" width="4" height="25" fill="#fff"></rect><rect x="136" y="27.5" width="4" height="25" fill="#fff"></rect><rect x="0" y="88" width="140" height="22" rx="3" style="fill:var(--ptr-libre)"></rect><text x="70" y="104" text-anchor="middle" style="font-family:var(--ptr-fuente-condensada);fill:var(--ptr-texto-sobre-estado)" font-size="13" font-weight="600">Cancha 3 · F7 · Libre</text></g></svg></section><section style="margin-bottom:22px"><div class="ptr-etiqueta">Caja</div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><div class="ptr-tarjeta ptr-tarjeta--acento ptr-costura ptr-reflector" style="padding:10px;font-size:24px"><span class="ptr-led">$4.000</span></div><div class="ptr-tarjeta ptr-tarjeta--acento ptr-costura ptr-reflector" style="padding:10px;font-size:24px"><span class="ptr-led">$9.000</span></div><div class="ptr-tarjeta ptr-tarjeta--acento ptr-costura ptr-reflector" style="padding:10px;font-size:24px"><span class="ptr-led">$24.000</span></div></div></section></main></div>
+<script>/**
+ * Efecto "pique de pelota" al hacer click: una pelotita aparece en el puntero,
+ * rebota y se desvanece. Se instala una sola vez sobre la raíz de la app.
+ *
+ * - Solo en clicks sobre elementos interactivos (no en texto suelto).
+ * - Respeta prefers-reduced-motion (el CSS anula la animación).
+ * - Devuelve una función para desinstalarlo.
+ */
+const INTERACTIVOS = 'button, a[href], [role="button"], [role="tab"], select, summary, label[for], input[type="checkbox"], input[type="radio"], .ptr-clickeable';
+function instalarPique(raiz, opciones = {}) {
+    const duracion = opciones.duracionMs ?? 520;
+    const doc = raiz.ownerDocument;
+    const alPresionar = (ev) => {
+        if (ev.button !== 0)
+            return;
+        const objetivo = ev.target instanceof Element ? ev.target.closest(INTERACTIVOS) : null;
+        if (!objetivo || !raiz.contains(objetivo) || objetivo.disabled)
+            return;
+        const pelota = doc.createElement('span');
+        pelota.className = 'ptr-pique';
+        pelota.setAttribute('aria-hidden', 'true');
+        pelota.style.left = `${ev.clientX}px`;
+        pelota.style.top = `${ev.clientY}px`;
+        raiz.appendChild(pelota);
+        doc.defaultView?.setTimeout(() => pelota.remove(), duracion + 50);
+    };
+    raiz.addEventListener('pointerdown', alPresionar);
+    return () => raiz.removeEventListener('pointerdown', alPresionar);
+}
+//# sourceMappingURL=pique.js.map
+const app=document.getElementById('app');instalarPique(app);
+document.getElementById('tema').onclick=e=>{const n=app.dataset.tema==='dia'?'noche':'dia';app.dataset.tema=n;e.target.textContent=n==='dia'?'Modo noche':'Modo día'};
+</script></body></html>

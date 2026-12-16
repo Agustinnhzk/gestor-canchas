@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.turbo/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-journal
+# Claves de firma de licencias: NUNCA al repo
+*.key
+keys/
+# Claves y registro de licencias del vendedor: NUNCA al repo
+licencias-privado/
+# App de escritorio: carpetas generadas
+apps/desktop/build/
+apps/desktop/dist-instalador/

@@ -1,0 +1,30 @@
+{
+  "name": "@canchas/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Interfaz del gestor de canchas (React). La misma build se usa instalada y en la nube.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@canchas/contracts": "workspace:*",
+    "@canchas/core": "workspace:*",
+    "@canchas/ui": "workspace:*",
+    "@tabler/icons-react": "^3.59.0",
+    "jsqr": "^1.4.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.4"
+  }
+}
