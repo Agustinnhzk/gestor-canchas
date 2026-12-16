@@ -6,7 +6,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { abrirBase, canchas, clientes, respaldar, turnos, usuarios, uuidv7 } from '../src/index.js';
 
 const dir = mkdtempSync(join(tmpdir(), 'canchas-db-'));
-afterAll(() => rmSync(dir, { recursive: true, force: true }));
+afterAll(() => rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
 
 describe('uuidv7', () => {
   it('formato válido de versión 7 y variante RFC', () => {
@@ -61,5 +61,7 @@ describe('abrirBase', () => {
     await respaldar(db, copia);
     const restaurada = abrirBase(copia);
     expect(restaurada.select().from(usuarios).all()).toHaveLength(1);
+      restaurada.$client.close();
+    db.$client.close();
   });
 });
