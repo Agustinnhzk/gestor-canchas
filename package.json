@@ -15,7 +15,8 @@
     "demo": "turbo run build --filter=@canchas/api... --filter=@canchas/web... && node apps/api/dist/servidor.js --demo",
     "licencias": "turbo run build --filter=@canchas/licencias... --output-logs=errors-only && node apps/licencias/dist/cli.js",
     "escritorio": "turbo run build --output-logs=errors-only && pnpm --filter @canchas/desktop abrir",
-    "escritorio:demo": "turbo run build --output-logs=errors-only && pnpm --filter @canchas/desktop abrir:demo"
+    "escritorio:demo": "turbo run build --output-logs=errors-only && pnpm --filter @canchas/desktop abrir:demo",
+    "licencias:pendrive": "turbo run build --filter=@canchas/licencias... --output-logs=errors-only && node apps/licencias/scripts/kit-pendrive.mjs"
   },
   "devDependencies": {
     "turbo": "^2.5.0",

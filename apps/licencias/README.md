@@ -8,3 +8,11 @@ pnpm licencias emitir --predio "El Potrero" --plan pro --modulos torneos,caja --
 pnpm licencias lista
 pnpm licencias verificar <código>   # el texto que le mandaste al cliente
 ```
+
+## Kit para el pendrive (sin abrir el proyecto)
+
+```bash
+pnpm licencias:pendrive
+```
+
+Crea `licencias-pendrive/` (no se sube a GitHub) con `Emitir licencia.bat`, `Ver licencias.bat`, la herramienta en un solo archivo y una copia de tus claves. Copiá esa carpeta al pendrive: doble click, contestás las preguntas y el código queda copiado para pegar con Ctrl+V. Necesita Node instalado en la PC.

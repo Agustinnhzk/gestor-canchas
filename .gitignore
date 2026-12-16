@@ -9,6 +9,7 @@ coverage/
 *.sqlite
 *.sqlite-journal
 # Claves de firma de licencias: NUNCA al repo
+licencias-pendrive/
 *.key
 keys/
 # Claves y registro de licencias del vendedor: NUNCA al repo

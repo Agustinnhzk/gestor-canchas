@@ -12,6 +12,7 @@
 import { parseArgs } from 'node:util';
 import { resolve } from 'node:path';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { execSync } from 'node:child_process';
 import { verificarLicencia } from '@canchas/core';
 import { crearClaves, emitir, leerClave, leerRegistro, rutas } from './emision.js';
 
@@ -26,6 +27,8 @@ const { values, positionals } = parseArgs({
     hasta: { type: 'string' },
     telefono: { type: 'string' },
     notas: { type: 'string' },
+    /** Copia el código al portapapeles (Windows). Lo usa el kit del pendrive. */
+    copiar: { type: 'boolean', default: false },
   },
 });
 
@@ -53,6 +56,8 @@ try {
       for (const m of modulos) if (m !== 'torneos' && m !== 'caja') throw new Error(`Módulo desconocido: ${m} (opciones: torneos, caja)`);
       const soporte = values.soporte === 'mensual' ? 'mensual' : values.soporte === 'pago-unico' ? 'pago-unico' : null;
       if (!soporte) throw new Error('--soporte tiene que ser pago-unico o mensual');
+      if (!values.predio?.trim()) throw new Error('Falta el nombre del predio');
+      if (values.hasta && !/^\d{4}-\d{2}-\d{2}$/.test(values.hasta)) throw new Error('La fecha tiene que ser AAAA-MM-DD, por ejemplo 2027-12-31');
       const anioSiguiente = `${Number(hoy.slice(0, 4)) + 1}${hoy.slice(4)}`;
       const res = emitir(r, {
         predio: values.predio ?? '',
@@ -67,6 +72,10 @@ try {
       console.log(`Licencia ${res.licencia.id} para "${res.licencia.predio}" (${res.licencia.plan}${res.licencia.modulos.length ? ' + ' + res.licencia.modulos.join(', ') : ''})`);
       console.log(`Guardada en ${res.archivo}\n`);
       console.log(res.codigo);
+      if (values.copiar && process.platform === 'win32') {
+        execSync('clip', { input: res.codigo });
+        console.log('\n>> Código copiado. Pegalo con Ctrl+V en la pantalla de Activación o en Ajustes > Licencia.');
+      }
       break;
     }
     case 'verificar': {
