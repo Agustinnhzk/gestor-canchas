@@ -26,7 +26,7 @@ describe('abrirBase', () => {
       .prepare("select name from sqlite_master where type='table' and name not like '\\_\\_%' escape '\\' and name != 'sqlite_sequence' order by name")
       .all()
       .map((r) => (r as { name: string }).name);
-    expect(tablas).toEqual(['acreditaciones', 'auditoria', 'canchas', 'clientes', 'equipos', 'espera', 'eventos', 'jugadores', 'pagos', 'partidos', 'predio', 'productos', 'torneos', 'turnos', 'usuarios']);
+    expect(tablas).toEqual(['acreditaciones', 'arbitros', 'auditoria', 'canchas', 'clientes', 'designaciones', 'equipos', 'espera', 'eventos', 'jugadores', 'pagos', 'partidos', 'predio', 'productos', 'torneos', 'turnos', 'usuarios']);
   });
 
   it('las claves foráneas están activas', () => {
@@ -61,7 +61,8 @@ describe('abrirBase', () => {
     await respaldar(db, copia);
     const restaurada = abrirBase(copia);
     expect(restaurada.select().from(usuarios).all()).toHaveLength(1);
-      restaurada.$client.close();
+    // En Windows un archivo abierto no se puede borrar: se cierran antes de limpiar.
+    restaurada.$client.close();
     db.$client.close();
   });
 });

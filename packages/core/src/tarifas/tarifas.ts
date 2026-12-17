@@ -145,3 +145,15 @@ export function cotizarTurno(
           : `Prorrateo: ${diurnos} min diurnos + ${nocturnos} min nocturnos (${franja.nombre})`,
   };
 }
+
+/** Jugadores en cancha (los dos equipos) según el tipo: F5 = 10, F7 = 14, F11 = 22… */
+export function jugadoresEnCancha(tipo: string): number | null {
+  const n = Number(/^F(\d+)$/.exec(tipo)?.[1]);
+  return Number.isInteger(n) && n > 0 ? n * 2 : null;
+}
+
+/** Cuánto pone cada jugador: el total dividido entre todos los que juegan, redondeado a $10. */
+export function precioPorJugador(total: number, tipo: string): number | null {
+  const n = jugadoresEnCancha(tipo);
+  return n ? Math.ceil(total / n / 10) * 10 : null;
+}

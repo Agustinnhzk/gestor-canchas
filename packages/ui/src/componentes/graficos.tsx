@@ -126,51 +126,60 @@ export function CanchaSvg({
   alto,
   estado,
   etiqueta,
+  vertical = false,
 }: {
   x: number;
   y: number;
+  /** Largo y ancho de la cancha acostada (arcos a izquierda y derecha). */
   ancho: number;
   alto: number;
   estado: EstadoCancha;
   etiqueta: string;
+  /** Parada: arcos arriba y abajo. Ocupa `alto` de ancho y `ancho` de alto. */
+  vertical?: boolean;
 }) {
   const color = COLOR_ESTADO[estado];
   const franjas = 8;
   const arco = alto / 3.2;
+  const [vw, vh] = vertical ? [alto, ancho] : [ancho, alto];
+  // El cartel de abajo no puede ser más angosto que el texto cuando la cancha está parada.
+  const cartel = Math.max(vw, 150);
   return (
     <g transform={`translate(${x},${y})`} data-estado={estado}>
       <rect
         x={-4}
         y={-4}
-        width={ancho + 8}
-        height={alto + 8}
+        width={vw + 8}
+        height={vh + 8}
         rx={3}
         fill="none"
         style={{ stroke: color }}
         strokeWidth={3}
         strokeDasharray={estado === 'reservada' ? '7 4' : undefined}
       />
-      {Array.from({ length: franjas }, (_, k) => (
-        <rect key={k} x={(k * ancho) / franjas} y={0} width={ancho / franjas} height={alto} fill={k % 2 ? fijos.pastoA : fijos.pastoB} />
-      ))}
-      <g fill="none" stroke={fijos.lineaCancha} strokeWidth={1.6} strokeOpacity={0.92}>
-        <rect x={4} y={4} width={ancho - 8} height={alto - 8} />
-        <line x1={ancho / 2} y1={4} x2={ancho / 2} y2={alto - 4} />
-        <circle cx={ancho / 2} cy={alto / 2} r={alto / 6} />
-        <rect x={4} y={alto / 2 - alto / 4} width={ancho / 8} height={alto / 2} />
-        <rect x={ancho - 4 - ancho / 8} y={alto / 2 - alto / 4} width={ancho / 8} height={alto / 2} />
+      <g transform={vertical ? `translate(${vw},0) rotate(90)` : undefined}>
+        {Array.from({ length: franjas }, (_, k) => (
+          <rect key={k} x={(k * ancho) / franjas} y={0} width={ancho / franjas} height={alto} fill={k % 2 ? fijos.pastoA : fijos.pastoB} />
+        ))}
+        <g fill="none" stroke={fijos.lineaCancha} strokeWidth={1.6} strokeOpacity={0.92}>
+          <rect x={4} y={4} width={ancho - 8} height={alto - 8} />
+          <line x1={ancho / 2} y1={4} x2={ancho / 2} y2={alto - 4} />
+          <circle cx={ancho / 2} cy={alto / 2} r={alto / 6} />
+          <rect x={4} y={alto / 2 - alto / 4} width={ancho / 8} height={alto / 2} />
+          <rect x={ancho - 4 - ancho / 8} y={alto / 2 - alto / 4} width={ancho / 8} height={alto / 2} />
+        </g>
+        <rect x={0} y={alto / 2 - arco / 2} width={4} height={arco} fill="#fff" />
+        <rect x={ancho - 4} y={alto / 2 - arco / 2} width={4} height={arco} fill="#fff" />
       </g>
-      <rect x={0} y={alto / 2 - arco / 2} width={4} height={arco} fill="#fff" />
-      <rect x={ancho - 4} y={alto / 2 - arco / 2} width={4} height={arco} fill="#fff" />
       {estado === 'en-juego' && (
-        <g transform={`translate(${ancho / 2 - 9},${alto / 2 - 9})`}>
+        <g transform={`translate(${vw / 2 - 9},${vh / 2 - 9})`}>
           <Pelota tamano={18} />
         </g>
       )}
-      <rect x={0} y={alto + 8} width={ancho} height={22} rx={3} style={{ fill: color }} />
+      <rect x={0} y={vh + 8} width={cartel} height={22} rx={3} style={{ fill: color }} />
       <text
-        x={ancho / 2}
-        y={alto + 24}
+        x={cartel / 2}
+        y={vh + 24}
         textAnchor="middle"
         style={{
           fontFamily: 'var(--ptr-fuente-condensada)',

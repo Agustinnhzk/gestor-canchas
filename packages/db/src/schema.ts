@@ -173,6 +173,8 @@ export const pagos = sqliteTable(
     /** Venta de cantina: qué producto y cuántos (para devolver el stock si se anula). */
     productoId: text('producto_id').references(() => productos.id),
     cantidad: integer('cantidad'),
+    /** Inscripción de un equipo a un torneo. */
+    equipoId: text('equipo_id').references(() => equipos.id),
     anulado: integer('anulado', { mode: 'boolean' }).notNull().default(false),
     motivoAnulacion: text('motivo_anulacion'),
     ...marcas,
@@ -220,6 +222,10 @@ export const torneos = sqliteTable('torneos', {
   cantidadGrupos: integer('cantidad_grupos'),
   clasificanPorGrupo: integer('clasifican_por_grupo'),
   premios: text('premios'),
+  /** Lo que paga cada equipo para anotarse (null = sin inscripción). */
+  precioInscripcion: integer('precio_inscripcion'),
+  /** Credenciales con QR para acreditar jugadores (opcional por torneo). */
+  usarCredenciales: integer('usar_credenciales', { mode: 'boolean' }).notNull().default(false),
   /** Equipos libres por fecha (cantidad impar): [{ronda, grupo, equipo}]. */
   libres: text('libres', { mode: 'json' }).$type<{ ronda: number; grupo: string | null; equipo: string }[]>().notNull().default(sql`'[]'`),
   estado: text('estado').$type<'en-curso' | 'finalizado'>().notNull().default('en-curso'),
@@ -319,3 +325,35 @@ export type Cliente = typeof clientes.$inferSelect;
 export type Turno = typeof turnos.$inferSelect;
 export type Pago = typeof pagos.$inferSelect;
 export type RegistroAuditoria = typeof auditoria.$inferSelect;
+
+/** Árbitros de un torneo. */
+export const arbitros = sqliteTable(
+  'arbitros',
+  {
+    id: text('id').primaryKey(),
+    torneoId: text('torneo_id').notNull().references(() => torneos.id),
+    nombre: text('nombre').notNull(),
+    telefono: text('telefono'),
+    ...marcas,
+    eliminadoEn: text('eliminado_en'),
+  },
+  (t) => [index('arbitros_torneo_idx').on(t.torneoId)],
+);
+
+/**
+ * Árbitros designados para una fecha (ronda) del torneo, con lo que se les paga.
+ * Cuando se les paga, el egreso queda en la caja (pagoId).
+ */
+export const designaciones = sqliteTable(
+  'designaciones',
+  {
+    id: text('id').primaryKey(),
+    torneoId: text('torneo_id').notNull().references(() => torneos.id),
+    ronda: integer('ronda').notNull(),
+    arbitroId: text('arbitro_id').notNull().references(() => arbitros.id),
+    honorario: integer('honorario').notNull(),
+    pagoId: text('pago_id').references(() => pagos.id),
+    ...marcas,
+  },
+  (t) => [uniqueIndex('designaciones_unica').on(t.torneoId, t.ronda, t.arbitroId)],
+);

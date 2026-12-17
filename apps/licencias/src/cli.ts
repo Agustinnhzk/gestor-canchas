@@ -27,6 +27,7 @@ const { values, positionals } = parseArgs({
     hasta: { type: 'string' },
     telefono: { type: 'string' },
     notas: { type: 'string' },
+    equipo: { type: 'string' },
     /** Copia el código al portapapeles (Windows). Lo usa el kit del pendrive. */
     copiar: { type: 'boolean', default: false },
   },
@@ -67,9 +68,11 @@ try {
         soporteHasta: values.hasta ?? anioSiguiente,
         telefono: values.telefono,
         notas: values.notas,
+        equipo: values.equipo,
         hoy,
       });
       console.log(`Licencia ${res.licencia.id} para "${res.licencia.predio}" (${res.licencia.plan}${res.licencia.modulos.length ? ' + ' + res.licencia.modulos.join(', ') : ''})`);
+      console.log(res.licencia.equipo ? `Solo funciona en la PC ${res.licencia.equipo}` : 'ATENCIÓN: esta licencia no tiene código de equipo y el programa instalado la va a rechazar.');
       console.log(`Guardada en ${res.archivo}\n`);
       console.log(res.codigo);
       if (values.copiar && process.platform === 'win32') {

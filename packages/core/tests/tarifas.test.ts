@@ -95,3 +95,14 @@ describe('cotizarTurno', () => {
     );
   });
 });
+
+describe('precio por jugador', () => {
+  it('divide entre los jugadores de los dos equipos', async () => {
+    const { jugadoresEnCancha, precioPorJugador } = await import('../src/index.js');
+    expect([5, 6, 7, 9, 11].map((n) => jugadoresEnCancha(`F${n}`))).toEqual([10, 12, 14, 18, 22]);
+    expect(precioPorJugador(50_000, 'F5')).toBe(5_000);
+    expect(precioPorJugador(70_000, 'F7')).toBe(5_000);
+    expect(precioPorJugador(65_000, 'F6')).toBe(5_420); // redondea para arriba a $10
+    expect(precioPorJugador(1000, 'X')).toBeNull();
+  });
+});

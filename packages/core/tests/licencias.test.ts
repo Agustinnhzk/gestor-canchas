@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   type Licencia,
+  codigoEquipo,
   firmarLicencia,
+  normalizarEquipo,
   generarClaves,
   puede,
   verificarLicencia,
@@ -94,5 +96,42 @@ describe('puede (features por plan y módulos)', () => {
 
   it('sin licencia no hay nada', () => {
     expect(puede(null, 'agenda')).toBe(false);
+  });
+});
+
+describe('licencia atada a una PC', () => {
+  const { privada, publica } = generarClaves();
+  const base = { v: 1 as const, id: 'lic_eq', predio: 'Fulbo', plan: 'basico' as const, modulos: [], soporte: 'pago-unico' as const, emitida: '2026-12-16', soporteHasta: '2027-12-16' };
+
+  it('código de equipo estable, corto y legible', () => {
+    const a = codigoEquipo('6f1c2b3a-1111-2222-3333-444455556666');
+    expect(a).toMatch(/^[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/);
+    expect(codigoEquipo('6F1C2B3A-1111-2222-3333-444455556666 ')).toBe(a);
+    expect(codigoEquipo('otra-pc')).not.toBe(a);
+    expect(normalizarEquipo(a.toLowerCase().replaceAll('-', ' '))).toBe(a);
+    expect(normalizarEquipo('ABC')).toBeNull();
+  });
+
+  it('solo funciona en la PC para la que se emitió', () => {
+    const pc = codigoEquipo('pc-del-predio');
+    const codigo = firmarLicencia({ ...base, equipo: pc }, privada);
+    expect(verificarLicencia(codigo, publica, '2026-12-16', pc).ok).toBe(true);
+    expect(verificarLicencia(codigo, publica, '2026-12-16', codigoEquipo('otra'))).toEqual({ ok: false, motivo: 'otro-equipo' });
+    // Sin equipo (demo online) se acepta igual.
+    expect(verificarLicencia(codigo, publica, '2026-12-16').ok).toBe(true);
+  });
+
+  it('en el programa instalado, una licencia sin equipo no sirve', () => {
+    const codigo = firmarLicencia(base, privada);
+    expect(verificarLicencia(codigo, publica, '2026-12-16', codigoEquipo('pc'))).toEqual({ ok: false, motivo: 'sin-equipo' });
+  });
+
+  it('no se puede cambiar el equipo a mano sin romper la firma', () => {
+    const codigo = firmarLicencia({ ...base, equipo: codigoEquipo('a') }, privada);
+    const [payload, firma] = codigo.split('.');
+    const datos = JSON.parse(atob(payload!.replaceAll('-', '+').replaceAll('_', '/')));
+    datos.equipo = codigoEquipo('b');
+    const trucho = `${btoa(JSON.stringify(datos)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')}.${firma}`;
+    expect(verificarLicencia(trucho, publica, '2026-12-16', codigoEquipo('b'))).toEqual({ ok: false, motivo: 'firma' });
   });
 });

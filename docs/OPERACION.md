@@ -24,12 +24,17 @@ Crea:
 
 ### 1.2 Emitir una licencia para un cliente
 
+Cada licencia queda **atada a una PC**. Al abrir el programa, la pantalla de activación muestra el **código de esta PC** (por ejemplo `AB12-CD34-EF56`) con un botón para copiarlo. El cliente te lo pasa, vos emitís la licencia con ese código y él pega lo que le devolvés. Si la copia a otra PC, ahí no funciona. Si reinstala Windows o cambia de PC, el código cambia y le emitís una nueva.
+
+La forma más cómoda es el kit del pendrive (`Emitir licencia.bat`), que pide el código de equipo. Por consola:
+
 ```bash
-pnpm licencias emitir --predio "Complejo La Redonda" --plan basico --modulos torneos --soporte pago-unico --hasta 2027-12-31 --telefono 3415551234 --notas "Pagó en 2 cuotas"
+pnpm licencias emitir --predio "Complejo La Redonda" --equipo AB12-CD34-EF56 --plan basico --modulos torneos --soporte pago-unico --hasta 2027-12-31 --telefono 3415551234 --notas "Pagó en 2 cuotas"
 ```
 
 | Opción | Valores |
 |---|---|
+| `--equipo` | El código de la PC del cliente (obligatorio para el programa instalado) |
 | `--plan` | `basico` o `pro` |
 | `--modulos` | vacío, `torneos`, `caja` o `torneos,caja` |
 | `--soporte` | `pago-unico` (compra con capacitación) o `mensual` (mantenimiento) |

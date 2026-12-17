@@ -112,6 +112,8 @@ export interface Caja {
 
 export interface EstadoLicencia {
   demo: boolean;
+  /** Código de esta PC (solo en el programa instalado). */
+  equipo: string | null;
   licencia: { plan: 'basico' | 'pro'; modulos: ('torneos' | 'caja')[]; soporte: string; soporteHasta: string; predio: string } | null;
   features: Record<string, boolean>;
 }
@@ -147,6 +149,7 @@ export interface ResumenTorneo {
   equipos: number;
   partidos: number;
   jugados: number;
+  usarCredenciales: boolean;
 }
 
 export interface EquipoTorneo {
@@ -156,6 +159,22 @@ export interface EquipoTorneo {
   colorSecundario: string;
   capitan: string | null;
   jugadores: number;
+  inscripcion: { pagoId: string; monto: number; fecha: string } | null;
+}
+
+export interface Arbitro {
+  id: string;
+  nombre: string;
+  telefono: string | null;
+}
+
+export interface Designacion {
+  id: string;
+  ronda: number;
+  arbitroId: string;
+  nombre: string;
+  honorario: number;
+  pagado: boolean;
 }
 
 export interface PartidoTorneo {
@@ -194,10 +213,13 @@ export interface VistaTorneo {
     puntosVictoria: number;
     puntosEmpate: number;
     premios: string | null;
+    precioInscripcion: number | null;
     amarillasParaSuspension: number;
     partidosPorRoja: number;
   };
   equipos: EquipoTorneo[];
+  arbitros: Arbitro[];
+  designaciones: Designacion[];
   partidos: PartidoTorneo[];
   tablas: { grupo: string | null; filas: FilaTablaVista[] }[];
   goleadores: { jugadorId: string; jugador: string; equipo: string; goles: number }[];
@@ -208,7 +230,7 @@ export interface VistaTorneo {
 export interface Plantel {
   equipo: EquipoTorneo;
   torneo: { id: string; nombre: string };
-  jugadores: { id: string; nombre: string; apellido: string; dni: string | null; dorsal: number | null; activo: boolean; partidosSuspendido: number; credencial: string }[];
+  jugadores: { id: string; nombre: string; apellido: string; dni: string | null; dorsal: number | null; activo: boolean; partidosSuspendido: number; credencial: string; codigoCorto: string }[];
 }
 
 export interface ResultadoAcreditacion {

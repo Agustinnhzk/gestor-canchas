@@ -80,7 +80,7 @@ No toca la base ni la pantalla. Recibe datos y devuelve resultados, por eso es f
 | `src/torneos/fixture.ts` | Arma el fixture: liga (todos contra todos, con fecha libre si los equipos son impares), copa (eliminación con byes) y grupos + playoff. |
 | `src/torneos/tabla.ts` | Tabla de posiciones con los desempates que elija el predio, goleadores, puntos de fair play y suspensiones por tarjetas. |
 | `src/torneos/cruces.ts` | Quién ganó (con penales), avance de la llave del playoff y reparto de partidos en canchas y horarios. |
-| `src/torneos/credenciales.ts` | Código QR de cada jugador: su id más una firma del predio. No lleva DNI. Un QR inventado no pasa la verificación. |
+| `src/torneos/credenciales.ts` | Código QR de cada jugador: su id más una firma del predio, y el código corto que va impreso abajo para tipear si la cámara no lo lee. No lleva DNI. Un código inventado no pasa la verificación. |
 | `src/cantina/stock.ts` | Estado del stock (ok, bajo, agotado, sin control) y armado del ticket: junta productos repetidos, suma y revisa que alcance el stock. |
 | `tests/telefono.test.ts` | 🧪 Formatos de teléfono reales que tienen que andar (y los que tienen que fallar). |
 | `tests/tarifas.test.ts` | 🧪 Precios con y sin nocturna, turnos que cruzan la medianoche. |
@@ -103,6 +103,7 @@ No toca la base ni la pantalla. Recibe datos y devuelve resultados, por eso es f
 | `migraciones/0000_inicial.sql` | Generado. Crea las tablas del primer bloque. |
 | `migraciones/0001_torneos_y_respaldos.sql` | Generado. Suma torneos y la carpeta extra de respaldo. |
 | `migraciones/0002_cantina_y_espera.sql` | Generado. Suma productos, lista de espera y producto y cantidad en los pagos. |
+| `migraciones/0003_arbitros_e_inscripcion.sql` | Generado. Suma árbitros, designaciones por fecha, inscripción por equipo y credenciales opcionales. |
 | `migraciones/meta/*.json` | Generado. Drizzle anota qué migraciones existen y cómo quedó el schema después de cada una. **No tocar.** |
 | `tests/db.test.ts` | 🧪 IDs válidos y ordenados, migraciones, claves foráneas, teléfono único, datos tipados y respaldo con la base abierta. |
 | `README.md` | Cómo generar una migración. |
@@ -172,6 +173,7 @@ No toca la base ni la pantalla. Recibe datos y devuelve resultados, por eso es f
 | `tests/api.test.ts` | 🧪 Ingreso, reservas, choques, cobros, caja, permisos, licencia y demo. |
 | `tests/torneos.test.ts` | 🧪 Torneo completo por la API: crear, programar, resultados, llave, acreditación. |
 | `tests/datos.test.ts` | 🧪 Primer inicio, Excel, importación y respaldos. |
+| `tests/torneos-extra.test.ts` | 🧪 Inscripción por equipo, árbitros por fecha y su pago, credenciales opcionales y código corto. |
 | `tests/cantina-espera.test.ts` | 🧪 Ventas con stock, anulación, administración de productos y lista de espera. |
 | `tests/web.test.ts` | 🧪 Que la API sirva la web (cualquier dirección abre la app), los archivos con caché y que `/api` siga respondiendo datos. |
 | `README.md` | Variables, tabla de todas las direcciones y códigos de error. |
@@ -203,6 +205,7 @@ No toca la base ni la pantalla. Recibe datos y devuelve resultados, por eso es f
 | `src/pantallas/torneo/Crear.tsx` | La pantalla estilo FIFA para armar un torneo con vista previa del fixture. |
 | `src/pantallas/torneo/Detalle.tsx` | Fixture, programar fecha, cargar resultado, tablas, llave, goleadores, suspendidos y planteles. |
 | `src/pantallas/torneo/Acreditacion.tsx` | Leer el QR con la cámara (o escribir el código) y ver si el jugador puede jugar. |
+| `src/pantallas/torneo/Arbitros.tsx` | 🖥️ Árbitros del torneo, terna por fecha con honorarios y pago (egreso de caja), y los ajustes del torneo (inscripción, credenciales). |
 | `src/pantallas/torneo/Impresion.tsx` | Imprimir fixture y credenciales con QR. |
 | `README.md` | Qué hace cada pantalla y cómo desarrollar. |
 

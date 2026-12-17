@@ -9,7 +9,7 @@ const dir = mkdtempSync(join(tmpdir(), 'canchas-web-'));
 mkdirSync(join(dir, 'assets'));
 writeFileSync(join(dir, 'index.html'), '<!doctype html><title>Gestor</title>');
 writeFileSync(join(dir, 'assets', 'app.js'), 'console.log(1)');
-afterAll(() => rmSync(dir, { recursive: true, force: true }));
+afterAll(() => rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
 
 describe('la API sirve la interfaz web', () => {
   const db = abrirBase(':memory:');

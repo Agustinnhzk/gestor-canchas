@@ -197,3 +197,22 @@ body { background: #10371e; }
   box-shadow: 0 2px 6px rgb(0 0 0 / .3);
 }
 .cantina__total { display: flex; align-items: baseline; justify-content: space-between; margin: 12px 0; }
+
+/* ---------- Código de equipo (activación) ---------- */
+.equipo { padding: 12px; border: 1px dashed var(--ptr-borde-control); border-radius: 10px; }
+.equipo__fila { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.equipo__codigo { font-size: 26px; letter-spacing: .08em; }
+.equipo__ayuda { font-size: 13px; margin: 6px 0 0; }
+
+/* Precio por jugador al lado del total */
+.cotizacion__fila { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.cotizacion__cu { font-family: var(--ptr-fuente-condensada); font-size: 15px; font-weight: 600; color: var(--ptr-tinta-suave, inherit); opacity: .85; }
+
+.contador { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.contador__valor { width: 64px; text-align: center; font-size: 22px; }
+
+.inscripcion { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 6px 0 10px; padding: 8px 10px; border: 1px dashed var(--ptr-borde-control); border-radius: 8px; }
+.arbitro-fila { display: flex; align-items: center; gap: 12px; padding: 4px 0; min-height: 40px; }
+.arbitro-fila__check { min-width: 180px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+
+.credencial__codigo { font-size: 15px; letter-spacing: .12em; text-align: center; margin-top: -2px; }

@@ -8,7 +8,7 @@ import { crearApp, relojFijo, sembrarDemo, USUARIOS_DEMO } from '../src/app.js';
 import { entorno } from './ayuda.js';
 
 const dir = mkdtempSync(join(tmpdir(), 'canchas-datos-'));
-afterAll(() => rmSync(dir, { recursive: true, force: true }));
+afterAll(() => rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
 
 describe('primer inicio', () => {
   const app = crearApp({ db: abrirBase(':memory:'), reloj: relojFijo('2026-12-14', '10:00'), demo: false, clavePublica: '0'.repeat(64) });

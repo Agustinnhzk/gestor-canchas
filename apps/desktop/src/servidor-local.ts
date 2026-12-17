@@ -17,6 +17,8 @@ export interface OpcionesServidorLocal {
   migraciones: string;
   clavePublica: string;
   demo?: boolean;
+  /** Código de esta PC: las licencias tienen que estar emitidas para él. */
+  equipo?: string;
   /** Puerto fijo (por defecto uno libre al azar). */
   puerto?: number;
 }
@@ -27,7 +29,7 @@ export async function iniciarServidorLocal(o: OpcionesServidorLocal): Promise<{ 
   const reloj = relojPredio();
   if (o.demo) sembrarDemo(db, reloj.hoy());
   const carpetaRespaldos = join(o.carpetaDatos, 'respaldos');
-  const app = crearApp({ db, reloj, demo: !!o.demo, clavePublica: o.clavePublica, carpetaWeb: o.carpetaWeb, carpetaRespaldos });
+  const app = crearApp({ db, reloj, demo: !!o.demo, clavePublica: o.clavePublica, equipo: o.demo ? undefined : o.equipo, carpetaWeb: o.carpetaWeb, carpetaRespaldos });
   const detenerRespaldos = o.demo ? () => {} : programarRespaldos(db, carpetaRespaldos);
 
   const servidor = await new Promise<ReturnType<typeof serve>>((ok) => {

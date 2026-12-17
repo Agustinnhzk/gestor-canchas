@@ -8,6 +8,7 @@ import {
   type FilaTabla,
   asignarHorarios,
   calcularTabla,
+  codigoCortoJugador,
   credencialJugador,
   estadoJugadores,
   fixtureCopa,
@@ -19,7 +20,7 @@ import {
   resolverCruces,
 } from '@canchas/core';
 import type { TTorneoEntrada } from '@canchas/contracts';
-import { type BaseDeDatos, canchas, equipos, eventos, jugadores, partidos, predio, torneos, turnos, uuidv7 } from '@canchas/db';
+import { type BaseDeDatos, arbitros, canchas, designaciones, equipos, eventos, jugadores, pagos, partidos, predio, torneos, turnos, uuidv7 } from '@canchas/db';
 import { ErrorApi, noEncontrado } from './errores.js';
 import { ahoraIso, canchasDisponibilidad, ID_PREDIO, ocupacionesCerca } from './servicios.js';
 
@@ -53,6 +54,8 @@ export function crearTorneo(db: BaseDeDatos, e: TTorneoEntrada): string {
         cantidadGrupos: e.formato === 'grupos' ? (e.cantidadGrupos ?? 2) : null,
         clasificanPorGrupo: e.formato === 'grupos' ? (e.clasificanPorGrupo ?? 2) : null,
         premios: e.premios ?? null,
+        precioInscripcion: e.precioInscripcion ?? null,
+        usarCredenciales: e.usarCredenciales,
       })
       .run();
 
@@ -138,9 +141,29 @@ export function vistaTorneo(db: BaseDeDatos, id: string) {
   const porRondaPlayoff = new Map<number, number>();
   for (const x of ps) if (x.p.fase === 'playoff') porRondaPlayoff.set(x.p.ronda, (porRondaPlayoff.get(x.p.ronda) ?? 0) + 1);
 
+  // Inscripciones cobradas (no anuladas) y árbitros designados por fecha.
+  const inscripciones = eqs.length
+    ? db.select({ equipoId: pagos.equipoId, id: pagos.id, monto: pagos.monto, fecha: pagos.fecha }).from(pagos).where(and(inArray(pagos.equipoId, eqs.map((e) => e.id)), eq(pagos.anulado, false))).all()
+    : [];
+  const listaArbitros = db.select().from(arbitros).where(and(eq(arbitros.torneoId, id), isNull(arbitros.eliminadoEn))).orderBy(asc(arbitros.nombre)).all();
+  const desig = db
+    .select({ d: designaciones, nombre: arbitros.nombre, anulado: pagos.anulado })
+    .from(designaciones)
+    .innerJoin(arbitros, eq(arbitros.id, designaciones.arbitroId))
+    .leftJoin(pagos, eq(pagos.id, designaciones.pagoId))
+    .where(eq(designaciones.torneoId, id))
+    .orderBy(asc(designaciones.ronda), asc(arbitros.nombre))
+    .all()
+    .map((x) => ({ ...x.d, nombre: x.nombre, pagado: !!x.d.pagoId && x.anulado === false }));
+
   return {
     torneo: t,
-    equipos: eqs.map((e) => ({ ...e, jugadores: js.filter((j) => j.equipoId === e.id && j.activo).length })),
+    equipos: eqs.map((e) => {
+      const ins = inscripciones.find((i) => i.equipoId === e.id);
+      return { ...e, jugadores: js.filter((j) => j.equipoId === e.id && j.activo).length, inscripcion: ins ? { pagoId: ins.id, monto: ins.monto, fecha: ins.fecha } : null };
+    }),
+    arbitros: listaArbitros,
+    designaciones: desig,
     partidos: ps.map((x) => ({
       ...x.p,
       local: x.p.localId ? nombres.get(x.p.localId)! : null,
@@ -171,7 +194,7 @@ export function plantel(db: BaseDeDatos, torneoId: string, equipoId: string) {
   return {
     equipo: eq_,
     torneo: { id: v.torneo.id, nombre: v.torneo.nombre },
-    jugadores: js.map((j) => ({ ...j, partidosSuspendido: suspendidos.get(j.id) ?? 0, credencial: credencialJugador(j.id, secreto) })),
+    jugadores: js.map((j) => ({ ...j, partidosSuspendido: suspendidos.get(j.id) ?? 0, credencial: credencialJugador(j.id, secreto), codigoCorto: codigoCortoJugador(j.id, secreto) })),
   };
 }
 

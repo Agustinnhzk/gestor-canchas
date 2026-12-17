@@ -82,7 +82,7 @@ export function Acreditacion() {
         <form className="formulario" style={{ marginTop: 10 }} onSubmit={(e) => { e.preventDefault(); if (codigo.trim()) void verificar(codigo.trim()); }}>
           <label><span className="ptr-etiqueta">O tipeá / pegá el código</span>
             <div style={{ display: 'flex', gap: 6 }}>
-              <input className="ptr-campo ptr-led" style={{ flex: 1 }} value={codigo} onChange={(e) => setCodigo(e.target.value)} />
+              <input className="ptr-campo ptr-led" style={{ flex: 1 }} placeholder="El código de abajo del QR, ej. K7QM-2XPA" aria-label="Código de la credencial" value={codigo} onChange={(e) => setCodigo(e.target.value)} />
               <Boton type="submit" variante="secundario">Verificar</Boton>
             </div>
           </label>

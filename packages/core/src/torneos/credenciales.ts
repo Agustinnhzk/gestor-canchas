@@ -38,3 +38,25 @@ export function verificarCredencial(codigo: string, secretoHex: string): string 
   for (let i = 0; i < esperada.length; i++) dif |= esperada.charCodeAt(i) ^ partes[1].charCodeAt(i);
   return dif === 0 ? partes[0] : null;
 }
+
+/** Letras y números sin los que se confunden al leer (0/O, 1/I/L). */
+const ALFABETO = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+
+/**
+ * Código corto que va impreso debajo del QR (ej. "K7QM-2XPA"): si la cámara no lo lee,
+ * se tipea a mano. También está firmado con el secreto del predio, así que no se puede inventar.
+ */
+export function codigoCortoJugador(jugadorId: string, secretoHex: string): string {
+  const clave = Uint8Array.from(secretoHex.match(/../g) ?? [], (h) => parseInt(h, 16));
+  const bytes = hmac(sha256, clave, enc.encode(`corto:${jugadorId}`));
+  let s = '';
+  for (let i = 0; i < 8; i++) s += ALFABETO[bytes[i]! % ALFABETO.length];
+  return `${s.slice(0, 4)}-${s.slice(4)}`;
+}
+
+/** "k7qm 2xpa", "K7QM2XPA" → "K7QM-2XPA"; null si no tiene forma de código corto. */
+export function normalizarCodigoCorto(texto: string): string | null {
+  const limpio = texto.toUpperCase().replace(/[^0-9A-Z]/g, '');
+  if (limpio.length !== 8 || [...limpio].some((c) => !ALFABETO.includes(c))) return null;
+  return `${limpio.slice(0, 4)}-${limpio.slice(4)}`;
+}

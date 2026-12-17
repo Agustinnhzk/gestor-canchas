@@ -1,3 +1,4 @@
+import { precioPorJugador } from '@canchas/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { diaDeSemana, diasAFecha, fechaADias, formatearTelefonoAR, horaAMinutos, minutosAHora } from '@canchas/core';
 
@@ -62,4 +63,10 @@ export function leerImagen(archivo: File, maxBytes = 220_000): Promise<string> {
     r.onerror = () => mal(new Error('No se pudo leer la imagen'));
     r.readAsDataURL(archivo);
   });
+}
+
+/** "$5.000 c/u": el total dividido entre los jugadores de los dos equipos (F5 = 10, F7 = 14…). */
+export function porJugador(total: number, tipo: string): string {
+  const c = precioPorJugador(total, tipo);
+  return c === null ? '' : `${pesos(c)} c/u`;
 }

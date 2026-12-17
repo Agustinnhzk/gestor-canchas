@@ -31,7 +31,7 @@ import { sql } from 'drizzle-orm';
 import { ID_PREDIO } from '../servicios.js';
 import { cargarResultado, crearTorneo, programarRonda } from '../torneos.js';
 import { asc, eq as igual } from 'drizzle-orm';
-import { jugadores as tJugadores, partidos as tPartidos, equipos as tEquipos, torneos as tTorneos, eventos as tEventos, acreditaciones as tAcred } from '@canchas/db';
+import { jugadores as tJugadores, partidos as tPartidos, equipos as tEquipos, torneos as tTorneos, eventos as tEventos, acreditaciones as tAcred, arbitros as tArbitros, designaciones as tDesig } from '@canchas/db';
 import { hashearPin } from '../sesion.js';
 
 /** IDs fijos: las sesiones abiertas sobreviven a "Reiniciar datos". */
@@ -75,7 +75,7 @@ export function sembrarDemo(db: BaseDeDatos, hoy: string, opciones: { reiniciar?
   if (yaHay && !opciones.reiniciar) return;
 
   db.transaction(() => {
-    for (const t of [tAcred, tEventos, tPartidos, tJugadores, tEquipos, tTorneos, auditoria, espera, pagos, productos, turnos, clientes, canchas, usuarios, predio]) db.delete(t).run();
+    for (const t of [tAcred, tDesig, tArbitros, tEventos, tPartidos, tJugadores, auditoria, espera, pagos, tEquipos, tTorneos, productos, turnos, clientes, canchas, usuarios, predio]) db.delete(t).run();
 
     db.insert(predio)
       .values({
@@ -253,6 +253,8 @@ function sembrarTorneo(db: BaseDeDatos, hoy: string, canchasTorneo: string[], rn
     desempates: ['diferencia-gol', 'goles-favor', 'entre-si', 'fair-play'],
     sanciones: { amarillasParaSuspension: 3, partidosPorAcumulacion: 1, partidosPorRoja: 2 },
     premios: 'Campeón: juego de camisetas + 4 horas de cancha. Goleador: trofeo.',
+    precioInscripcion: 60_000,
+    usarCredenciales: true,
     equipos: EQUIPOS_DEMO.map(([nombre, colorPrimario, colorSecundario, capitan], i) => {
       const [cn, ca] = capitan.split(' ') as [string, string];
       return {
@@ -297,5 +299,30 @@ function sembrarTorneo(db: BaseDeDatos, hoy: string, canchasTorneo: string[], rn
   const hoyN = fechaADias(hoy);
   const sabado = diasAFecha(hoyN + ((6 - diaDeSemana(hoy) + 7) % 7));
   programarRonda(db, id, { ronda: 4, fecha: sabado, canchas: canchasTorneo, desde: '18:00', hasta: '21:00' }, USUARIOS_DEMO.admin.id);
+
+  // Inscripciones: todos pagaron menos Real Madrugada.
+  const inicio = diasAFecha(hoyN - 21);
+  for (const e of equipos.filter((x) => x.nombre !== 'Real Madrugada')) {
+    db.insert(pagos).values({ id: uuidv7(), turnoId: null, equipoId: e.id, concepto: `Inscripción ${e.nombre} · Liga de verano`, monto: 60_000, medio: rnd() < 0.5 ? 'transferencia' : 'efectivo', usuarioId: USUARIOS_DEMO.admin.id, fecha: inicio, hora: '19:00' }).run();
+  }
+
+  // Árbitros: la misma terna dirige cada fecha; a las 3 jugadas ya se les pagó.
+  const terna = ['Ricardo Benítez', 'Pablo Acosta', 'Silvina Ruiz'].map((nombre) => {
+    const aid = uuidv7();
+    db.insert(tArbitros).values({ id: aid, torneoId: id, nombre }).run();
+    return aid;
+  });
+  for (let ronda = 1; ronda <= 4; ronda++) {
+    terna.forEach((arbitroId, k) => {
+      const honorario = k === 0 ? 18_000 : 15_000;
+      let pagoId: string | null = null;
+      if (ronda <= 3) {
+        pagoId = uuidv7();
+        const nombre = ['Ricardo Benítez', 'Pablo Acosta', 'Silvina Ruiz'][k]!;
+        db.insert(pagos).values({ id: pagoId, turnoId: null, concepto: `Árbitro ${nombre} · Fecha ${ronda} · Liga de verano`, monto: -honorario, medio: 'efectivo', usuarioId: USUARIOS_DEMO.admin.id, fecha: diasAFecha(hoyN - 21 + ronda * 7 - 7), hora: '16:30' }).run();
+      }
+      db.insert(tDesig).values({ id: uuidv7(), torneoId: id, ronda, arbitroId, honorario, pagoId }).run();
+    });
+  }
   void tTorneos;
 }

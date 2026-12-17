@@ -45,7 +45,9 @@ export function Torneo() {
     <div className="pantalla">
       <div className="titulo-fila">
         <h1 className="ptr-cond titulo">Torneos</h1>
-        <Boton variante="secundario" icono={<IconQrcode size={18} />} onClick={() => setVista({ tipo: 'acreditar' })}>Acreditar jugadores</Boton>
+        {lista.datos?.some((t) => t.usarCredenciales && t.estado === 'en-curso') && (
+          <Boton variante="secundario" icono={<IconQrcode size={18} />} onClick={() => setVista({ tipo: 'acreditar' })}>Acreditar jugadores</Boton>
+        )}
         {usuario?.rol === 'admin' && <Boton icono={<IconPlus size={18} />} onClick={() => setVista({ tipo: 'crear' })}>Crear nuevo torneo</Boton>}
       </div>
       <div className="torneos">

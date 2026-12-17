@@ -10,6 +10,7 @@
  */
 
 import { ed25519 } from '@noble/curves/ed25519.js';
+import { sha256 } from '@noble/hashes/sha2.js';
 
 export type Plan = 'basico' | 'pro';
 export type Modulo = 'torneos' | 'caja';
@@ -26,6 +27,31 @@ export interface Licencia {
   emitida: string; // YYYY-MM-DD
   /** Hasta cuándo recibe actualizaciones y soporte. La app sigue funcionando después. */
   soporteHasta: string; // YYYY-MM-DD
+  /**
+   * Código de la PC donde se puede usar (ver `codigoEquipo`). Si la licencia lo trae,
+   * solo funciona en ese equipo: copiarla a otra PC no sirve.
+   */
+  equipo?: string;
+}
+
+/** Formato del código de equipo: XXXX-XXXX-XXXX (hex en mayúsculas). */
+export const RE_EQUIPO = /^[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/;
+
+/**
+ * Código corto y legible que identifica una PC, a partir de un identificador del sistema
+ * (en Windows, el MachineGuid). Se muestra en la pantalla de activación para que el
+ * cliente te lo dicte; el identificador original nunca sale de la PC.
+ */
+export function codigoEquipo(identificador: string): string {
+  const hex = bytesAHex(sha256(new TextEncoder().encode(`gestor-canchas:${identificador.trim().toLowerCase()}`))).slice(0, 12).toUpperCase();
+  return `${hex.slice(0, 4)}-${hex.slice(4, 8)}-${hex.slice(8, 12)}`;
+}
+
+/** Normaliza lo que dicta el cliente: "ab12cd34ef56", "AB12 CD34 EF56" → "AB12-CD34-EF56". */
+export function normalizarEquipo(texto: string): string | null {
+  const limpio = texto.toUpperCase().replace(/[^0-9A-F]/g, '');
+  if (limpio.length !== 12) return null;
+  return `${limpio.slice(0, 4)}-${limpio.slice(4, 8)}-${limpio.slice(8, 12)}`;
 }
 
 export type Feature =
@@ -131,7 +157,7 @@ export function firmarLicencia(lic: Licencia, clavePrivadaHex: string): string {
 
 export type ResultadoLicencia =
   | { ok: true; licencia: Licencia; soporteVigente: boolean }
-  | { ok: false; motivo: 'formato' | 'firma' | 'contenido' };
+  | { ok: false; motivo: 'formato' | 'firma' | 'contenido' | 'sin-equipo' | 'otro-equipo' };
 
 const PLANES: readonly Plan[] = ['basico', 'pro'];
 const MODULOS: readonly Modulo[] = ['torneos', 'caja'];
@@ -150,18 +176,24 @@ function esLicencia(x: unknown): x is Licencia {
     l.modulos.every((m) => MODULOS.includes(m as Modulo)) &&
     SOPORTES.includes(l.soporte as Soporte) &&
     typeof l.emitida === 'string' && RE_FECHA.test(l.emitida) &&
-    typeof l.soporteHasta === 'string' && RE_FECHA.test(l.soporteHasta)
+    typeof l.soporteHasta === 'string' && RE_FECHA.test(l.soporteHasta) &&
+    (l.equipo === undefined || (typeof l.equipo === 'string' && RE_EQUIPO.test(l.equipo)))
   );
 }
 
 /**
  * Verifica firma y contenido. `hoy` se inyecta (sin reloj interno) para que
  * sea testeable y para que la app use la fecha de su propio reloj validado.
+ *
+ * `equipo`: el código de la PC donde corre el programa instalado. Si se pasa,
+ * la licencia TIENE que haber sido emitida para ese equipo. El servidor de la
+ * demo online no lo pasa.
  */
 export function verificarLicencia(
   codigo: string,
   clavePublicaHex: string,
   hoy: string,
+  equipo?: string,
 ): ResultadoLicencia {
   const partes = codigo.trim().split('.');
   if (partes.length !== 2) return { ok: false, motivo: 'formato' };
@@ -188,5 +220,9 @@ export function verificarLicencia(
     return { ok: false, motivo: 'contenido' };
   }
   if (!esLicencia(datos)) return { ok: false, motivo: 'contenido' };
+  if (equipo !== undefined) {
+    if (!datos.equipo) return { ok: false, motivo: 'sin-equipo' };
+    if (datos.equipo !== equipo) return { ok: false, motivo: 'otro-equipo' };
+  }
   return { ok: true, licencia: datos, soporteVigente: hoy <= datos.soporteHasta };
 }

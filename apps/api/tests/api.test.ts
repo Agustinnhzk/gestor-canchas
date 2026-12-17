@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { firmarLicencia, generarClaves } from '@canchas/core';
+import { codigoEquipo, firmarLicencia, generarClaves } from '@canchas/core';
 import { USUARIOS_DEMO } from '../src/app.js';
 import { HOY, entorno } from './ayuda.js';
 
@@ -346,6 +346,25 @@ describe('planes y licencias', () => {
     expect((await real.pedir<any>('PUT', '/api/licencia', { codigo: codigo.slice(0, -4) + 'AAAA' }, tok)).status).toBe(400);
     const ok = await real.pedir<any>('PUT', '/api/licencia', { codigo }, tok);
     expect(ok.cuerpo).toMatchObject({ plan: 'basico', soporteVigente: true });
+    expect((await real.pedir('GET', '/api/caja', undefined, tok)).status).toBe(200);
+  });
+
+  it('programa instalado: la licencia tiene que ser de esta PC', async () => {
+    const claves = generarClaves();
+    const pc = codigoEquipo('pc-recepcion');
+    const real = entorno({ demo: false, clavePublica: claves.publica, equipo: pc });
+    const tok = await real.ingresar('admin');
+    expect((await real.pedir<any>('GET', '/api/licencia', undefined, tok)).cuerpo.equipo).toBe(pc);
+    const base = { v: 1 as const, id: 'lic_2', predio: 'El Potrero', plan: 'basico' as const, modulos: [], soporte: 'pago-unico' as const, emitida: HOY, soporteHasta: '2027-12-14' };
+
+    const sinEquipo = await real.pedir<any>('PUT', '/api/licencia', { codigo: firmarLicencia(base, claves.privada) }, tok);
+    expect(sinEquipo.status).toBe(400);
+    expect(sinEquipo.cuerpo.mensaje).toContain('código de equipo');
+    const deOtra = await real.pedir<any>('PUT', '/api/licencia', { codigo: firmarLicencia({ ...base, equipo: codigoEquipo('otra-pc') }, claves.privada) }, tok);
+    expect(deOtra.cuerpo.mensaje).toContain('otra PC');
+
+    const buena = firmarLicencia({ ...base, equipo: pc }, claves.privada);
+    expect((await real.pedir('PUT', '/api/licencia', { codigo: buena }, tok)).status).toBe(200);
     expect((await real.pedir('GET', '/api/caja', undefined, tok)).status).toBe(200);
   });
 });

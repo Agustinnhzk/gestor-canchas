@@ -1,7 +1,7 @@
 /** Primer inicio (instalación nueva) y activación de la licencia. */
 
 import { useState } from 'react';
-import { IconKey } from '@tabler/icons-react';
+import { IconCopy, IconKey } from '@tabler/icons-react';
 import { Boton, Campo, Pelota, Tarjeta } from '@canchas/ui';
 import { InstalacionEntrada } from '@canchas/contracts';
 import { put } from '../api';
@@ -56,8 +56,19 @@ export function Instalacion() {
 
 /** Formulario para pegar el código de licencia (se usa en la pantalla de activación y en Ajustes). */
 export function FormLicencia({ onListo }: { onListo?: () => void }) {
-  const { recargarLicencia } = useEstado();
+  const { recargarLicencia, licencia } = useEstado();
   const [codigo, setCodigo] = useState('');
+  const [copiado, setCopiado] = useState(false);
+  const equipo = licencia?.equipo ?? null;
+  const copiar = async () => {
+    if (!equipo) return;
+    try {
+      await navigator.clipboard.writeText(equipo);
+      setCopiado(true);
+    } catch {
+      /* si el portapapeles no está disponible, el código igual se ve en pantalla */
+    }
+  };
   const [error, setError] = useState('');
   const [ok, setOk] = useState('');
   const activar = async () => {
@@ -74,6 +85,16 @@ export function FormLicencia({ onListo }: { onListo?: () => void }) {
   };
   return (
     <form className="formulario" onSubmit={(e) => { e.preventDefault(); void activar(); }}>
+      {equipo && (
+        <div className="equipo">
+          <span className="ptr-etiqueta">Código de esta PC</span>
+          <div className="equipo__fila">
+            <b className="ptr-led equipo__codigo">{equipo}</b>
+            <Boton variante="secundario" icono={<IconCopy size={16} />} onClick={() => void copiar()}>{copiado ? 'Copiado' : 'Copiar'}</Boton>
+          </div>
+          <p className="ptr-suave equipo__ayuda">Pasale este código a RAM: la licencia se arma para esta PC y no sirve en otra.</p>
+        </div>
+      )}
       <label>
         <span className="ptr-etiqueta">Código de licencia</span>
         <textarea className="ptr-campo area ptr-led" rows={3} value={codigo} onChange={(e) => setCodigo(e.target.value)} placeholder="Pegá acá el código que te dieron al instalar" />

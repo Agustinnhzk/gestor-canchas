@@ -1,7 +1,7 @@
 /** Crear torneo estilo "modo torneo" de FIFA / PES: formato, reglas, parrilla de equipos y vista previa. */
 
 import { useMemo, useState } from 'react';
-import { IconArrowLeft, IconLayoutGrid, IconListNumbers, IconPlayerPlay, IconTournament } from '@tabler/icons-react';
+import { IconArrowLeft, IconLayoutGrid, IconListNumbers, IconMinus, IconPlayerPlay, IconPlus, IconTournament } from '@tabler/icons-react';
 import { type Fixture, fixtureCopa, fixtureGrupos, fixtureLiga, nombreRonda } from '@canchas/core';
 import { TorneoEntrada } from '@canchas/contracts';
 import { Boton, Chip, Escudo, LineaPizarron, OpcionGrande, Pizarron, Tarjeta, Trofeo, type TipoTrofeo } from '@canchas/ui';
@@ -17,6 +17,13 @@ const BASE: [string, string, string][] = [
   ['Galácticos de Barrio', '#FFFFFF', '#6A1B9A'],
 ];
 
+// Hasta 32 equipos: después de los 16 con nombre, se completan con "Equipo 17", "Equipo 18"…
+while (BASE.length < 32) {
+  const [, a, b] = BASE[BASE.length - 16]!;
+  BASE.push([`Equipo ${BASE.length + 1}`, a, b]);
+}
+const DURACIONES = [20, 25, 30, 40, 50, 60, 80, 90];
+
 interface EquipoForm { nombre: string; colorPrimario: string; colorSecundario: string; capitan: string }
 
 export function CrearTorneo({ onVolver, onCreado }: { onVolver: () => void; onCreado: (v: VistaTorneo) => void }) {
@@ -24,7 +31,7 @@ export function CrearTorneo({ onVolver, onCreado }: { onVolver: () => void; onCr
   const [trofeo, setTrofeo] = useState<TipoTrofeo>('copa');
   const [formato, setFormato] = useState<FormatoTorneo>('liga');
   const [n, setN] = useState(8);
-  const [modalidad, setModalidad] = useState<'F5' | 'F6' | 'F7' | 'F9'>('F5');
+  const [modalidad, setModalidad] = useState<'F5' | 'F6' | 'F7' | 'F9' | 'F11'>('F5');
   const [idaVuelta, setIdaVuelta] = useState(false);
   const [pv, setPv] = useState(3);
   const [pe, setPe] = useState(1);
@@ -33,12 +40,20 @@ export function CrearTorneo({ onVolver, onCreado }: { onVolver: () => void; onCr
   const [amarillas, setAmarillas] = useState(5);
   const [porRoja, setPorRoja] = useState(1);
   const [premios, setPremios] = useState('');
+  const [inscripcion, setInscripcion] = useState('');
+  const [credenciales, setCredenciales] = useState(false);
+  const [otraDuracion, setOtraDuracion] = useState(false);
   const [equipos, setEquipos] = useState<EquipoForm[]>(() => BASE.map(([nombre, colorPrimario, colorSecundario]) => ({ nombre, colorPrimario, colorSecundario, capitan: '' })));
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
 
   const activos = equipos.slice(0, n);
-  const opcionesGrupos = [2, 4].filter((g) => n / g >= 2);
+  const opcionesGrupos = [2, 4, 8].filter((g) => n / g >= 2);
+  const cambiarN = (x: number) => {
+    const nuevo = Math.max(2, Math.min(32, x));
+    setN(nuevo);
+    if (grupos > 2 && nuevo / grupos < 2) setGrupos(2);
+  };
 
   const vista = useMemo((): { fixture: Fixture | null; error: string } => {
     const ids = activos.map((_, i) => String(i));
@@ -59,6 +74,8 @@ export function CrearTorneo({ onVolver, onCreado }: { onVolver: () => void; onCr
       sanciones: { amarillasParaSuspension: amarillas, partidosPorAcumulacion: 1, partidosPorRoja: porRoja },
       ...(formato === 'grupos' ? { cantidadGrupos: grupos, clasificanPorGrupo: 2 } : {}),
       ...(premios ? { premios } : {}),
+      ...(Number(inscripcion) > 0 ? { precioInscripcion: Number(inscripcion) } : {}),
+      usarCredenciales: credenciales,
       equipos: activos.map((e) => ({ nombre: e.nombre.trim(), colorPrimario: e.colorPrimario, colorSecundario: e.colorSecundario, ...(e.capitan ? { capitan: e.capitan } : {}), jugadores: [] })),
     };
     const v = TorneoEntrada.safeParse(datos);
@@ -119,9 +136,14 @@ export function CrearTorneo({ onVolver, onCreado }: { onVolver: () => void; onCr
         <Tarjeta className="panel" style={{ marginTop: 0 }}>
           <h2 className="ptr-cond panel__titulo">Reglas del campeonato</h2>
           <span className="ptr-etiqueta">Cantidad de equipos</span>
-          <div className="chips">{[4, 6, 8, 12, 16].map((x) => <Chip key={x} activo={n === x} onClick={() => { setN(x); if (x === 6 || x === 4) setGrupos(2); }}>{x}</Chip>)}</div>
+          <div className="contador">
+            <Boton variante="secundario" icono={<IconMinus size={16} />} aria-label="Un equipo menos" onClick={() => cambiarN(n - 1)} disabled={n <= 2} />
+            <input className="ptr-campo ptr-led contador__valor" inputMode="numeric" aria-label="Cantidad de equipos" value={n} onChange={(e) => cambiarN(Number(e.target.value.replace(/\D/g, '')) || 2)} />
+            <Boton variante="secundario" icono={<IconPlus size={16} />} aria-label="Un equipo más" onClick={() => cambiarN(n + 1)} disabled={n >= 32} />
+            <span className="ptr-suave">de 2 a 32</span>
+          </div>
           <span className="ptr-etiqueta">Modalidad</span>
-          <div className="chips">{(['F5', 'F6', 'F7', 'F9'] as const).map((x) => <Chip key={x} activo={modalidad === x} onClick={() => setModalidad(x)}>{x}</Chip>)}</div>
+          <div className="chips">{(['F5', 'F6', 'F7', 'F9', 'F11'] as const).map((x) => <Chip key={x} activo={modalidad === x} onClick={() => setModalidad(x)}>{x}</Chip>)}</div>
           {formato !== 'copa' && (
             <>
               <span className="ptr-etiqueta">Ida y vuelta</span>
@@ -138,12 +160,26 @@ export function CrearTorneo({ onVolver, onCreado }: { onVolver: () => void; onCr
             <label><span className="ptr-etiqueta">Puntos por victoria</span><input type="number" min={1} max={5} className="ptr-campo ptr-led" value={pv} onChange={(e) => setPv(Number(e.target.value))} /></label>
             <label><span className="ptr-etiqueta">Por empate</span><input type="number" min={0} max={3} className="ptr-campo ptr-led" value={pe} onChange={(e) => setPe(Number(e.target.value))} /></label>
             <label><span className="ptr-etiqueta">Duración</span>
-              <select className="ptr-campo" value={duracion} onChange={(e) => setDuracion(Number(e.target.value))}>{[40, 50, 60, 80, 90].map((d) => <option key={d} value={d}>{d} min</option>)}</select>
+              {otraDuracion ? (
+                <input type="number" min={20} max={120} className="ptr-campo ptr-led" aria-label="Minutos por partido" value={duracion} onChange={(e) => setDuracion(Number(e.target.value))} />
+              ) : (
+                <select className="ptr-campo" value={duracion} onChange={(e) => (e.target.value === 'otra' ? setOtraDuracion(true) : setDuracion(Number(e.target.value)))}>
+                  {DURACIONES.map((d) => <option key={d} value={d}>{d} min</option>)}
+                  <option value="otra">Otra…</option>
+                </select>
+              )}
             </label>
           </div>
           <div className="formulario__fila">
             <label><span className="ptr-etiqueta">Amarillas para suspensión</span><input type="number" min={0} max={10} className="ptr-campo ptr-led" value={amarillas} onChange={(e) => setAmarillas(Number(e.target.value))} /></label>
             <label><span className="ptr-etiqueta">Fechas por roja</span><input type="number" min={0} max={10} className="ptr-campo ptr-led" value={porRoja} onChange={(e) => setPorRoja(Number(e.target.value))} /></label>
+          </div>
+          <div className="formulario__fila">
+            <label><span className="ptr-etiqueta">Inscripción por equipo (opcional)</span><input className="ptr-campo ptr-led" inputMode="numeric" placeholder="$ 0" value={inscripcion} onChange={(e) => setInscripcion(e.target.value.replace(/\D/g, ''))} /></label>
+            <div>
+              <span className="ptr-etiqueta">Credenciales con QR</span>
+              <div className="chips"><Chip activo={!credenciales} onClick={() => setCredenciales(false)}>No</Chip><Chip activo={credenciales} onClick={() => setCredenciales(true)}>Sí</Chip></div>
+            </div>
           </div>
           <label><span className="ptr-etiqueta">Premios (opcional)</span><input className="ptr-campo" style={{ width: '100%' }} placeholder="Juego de camisetas + 4 horas de cancha" value={premios} onChange={(e) => setPremios(e.target.value)} /></label>
         </Tarjeta>

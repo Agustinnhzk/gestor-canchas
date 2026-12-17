@@ -9,7 +9,7 @@ const dir = mkdtempSync(join(tmpdir(), 'canchas-escritorio-'));
 const web = join(dir, 'web');
 mkdirSync(web);
 writeFileSync(join(web, 'index.html'), '<!doctype html><title>Gestor</title>');
-afterAll(() => rmSync(dir, { recursive: true, force: true }));
+afterAll(() => rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
 
 describe('servidor local de la app de escritorio', () => {
   it('instalación nueva: crea la base, sirve la web solo en 127.0.0.1 y pide el primer inicio', async () => {

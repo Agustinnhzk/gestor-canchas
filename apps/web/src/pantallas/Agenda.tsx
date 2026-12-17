@@ -9,7 +9,7 @@ import { ErrorApi, get, patch, post } from '../api';
 import { useEstado } from '../estado';
 import type { Agenda as TAgenda, Cancha, Cotizacion, PedidoEspera, Turno } from '../tipos';
 import { PanelEspera, type PrefijoEspera } from './agenda/Espera';
-import { MEDIOS, fechaCorta, fechaLarga, finTurno, pesos, sumarDias, telefono, useDatos } from '../util';
+import { MEDIOS, fechaCorta, fechaLarga, finTurno, pesos, porJugador, sumarDias, telefono, useDatos } from '../util';
 
 const SLOT = 30; // minutos por columna
 
@@ -462,7 +462,10 @@ function PanelNuevo(props: {
             <Campo id="nombre" etiqueta="Nombre y apellido" placeholder="Pablo Ruiz" value={nombre} onChange={(e) => setNombre(e.target.value)} />
             <div className="cotizacion">
               <span className="ptr-etiqueta">Precio</span>
-              <Importe valor={cot?.total ?? 0} className="cotizacion__monto" />
+              <div className="cotizacion__fila">
+                <Importe valor={cot?.total ?? 0} className="cotizacion__monto" />
+                {!!cot?.total && <span className="cotizacion__cu">{porJugador(cot.total, props.canchas.find((c) => c.id === canchaId)?.tipo ?? '')}</span>}
+              </div>
               <span className="ptr-suave" style={{ fontSize: 12 }}>{cot?.detalle}</span>
             </div>
           </div>
@@ -560,7 +563,10 @@ function PanelTurno(props: { id: string; canchas: Cancha[]; onCerrar: () => void
           {t.notas && <div className="ptr-suave">Notas: {t.notas}</div>}
         </div>
         <div className="detalle__numeros">
-          <div><span className="ptr-etiqueta">Precio</span><Importe valor={t.precio} /></div>
+          <div>
+            <span className="ptr-etiqueta">Precio</span><Importe valor={t.precio} />
+            {t.precio > 0 && <div className="cotizacion__cu">{porJugador(t.precio, props.canchas.find((c) => c.id === t.canchaId)?.tipo ?? '')}</div>}
+          </div>
           <div><span className="ptr-etiqueta">Pagado</span><Importe valor={t.pagado} /></div>
           <div><span className="ptr-etiqueta">Saldo</span><Importe valor={t.saldo} className={t.saldo > 0 ? 'debe' : ''} /></div>
         </div>

@@ -105,7 +105,8 @@ flowchart LR
 - **Formatos:** liga (todos contra todos, con fecha libre si son impares), copa (eliminación con byes) y grupos + playoff (reparto en serpiente; cruzan 1.º A vs 2.º B, etc.).
 - **Desempates configurables** en el orden que elija el predio: diferencia de gol, goles a favor, resultado entre sí, fair play.
 - **Sanciones:** amarillas acumuladas y rojas generan fechas de suspensión; la acreditación avisa si un jugador no puede jugar.
-- **Credenciales:** cada jugador tiene un QR con su id y una firma HMAC del predio. **No lleva DNI** (Ley 25.326 de datos personales); un QR falsificado no pasa la verificación.
+- **Inscripción y árbitros:** cada torneo puede tener un precio de inscripción por equipo (se cobra y entra a la caja). Los árbitros se designan por fecha (la terna dirige toda la jornada) con su honorario; al pagarles sale de la caja como egreso.
+- **Credenciales (opcionales por torneo):** cada jugador tiene un QR con su id y una firma HMAC del predio. **No lleva DNI** (Ley 25.326 de datos personales); un QR falsificado no pasa la verificación.
 - Si una llave ya avanzó, no se puede cambiar el resultado anterior sin antes corregir el siguiente (evita tablas inconsistentes).
 
 ## 6. Caja y usuarios
@@ -151,7 +152,7 @@ sequenceDiagram
   App->>App: verifica la firma con la clave pública
 ```
 
-Cambiar de plan = emitir otro código. Editar el código a mano rompe la firma. Más adelante, `registro.csv` se puede importar al sistema de RAM.
+Cada licencia lleva el **código de la PC** (un resumen del MachineGuid de Windows) y el programa instalado solo la acepta en esa PC; la demo online no pide equipo. Cambiar de plan, de PC o reinstalar Windows = emitir otro código. Editar el código a mano rompe la firma. Más adelante, `registro.csv` se puede importar al sistema de RAM.
 
 ## 9. Planes
 

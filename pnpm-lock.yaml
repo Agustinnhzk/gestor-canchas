@@ -60,6 +60,9 @@ importers:
       '@canchas/api':
         specifier: workspace:*
         version: link:../api
+      '@canchas/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@canchas/db':
         specifier: workspace:*
         version: link:../../packages/db

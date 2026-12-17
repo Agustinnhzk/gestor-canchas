@@ -251,6 +251,9 @@ export const TorneoEntrada = z
     cantidadGrupos: z.number().int().min(2).max(8).optional(),
     clasificanPorGrupo: z.number().int().min(1).max(4).optional(),
     premios: texto(300).optional(),
+    /** Lo que paga cada equipo para anotarse. */
+    precioInscripcion: zMonto.positive('La inscripción tiene que ser mayor a 0').optional(),
+    usarCredenciales: z.boolean().default(false),
     equipos: z.array(EquipoEntrada).min(2, 'Hacen falta al menos 2 equipos').max(32),
   })
   .superRefine((t, ctx) => {
@@ -258,6 +261,32 @@ export const TorneoEntrada = z
     if (new Set(nombres).size !== nombres.length) ctx.addIssue({ code: 'custom', path: ['equipos'], message: 'Hay dos equipos con el mismo nombre' });
     if (t.formato === 'grupos' && !t.cantidadGrupos) ctx.addIssue({ code: 'custom', path: ['cantidadGrupos'], message: 'Indicá la cantidad de grupos' });
   });
+
+export const TorneoParche = z
+  .object({
+    nombre: texto(60).min(1),
+    premios: texto(300).nullable(),
+    precioInscripcion: zMonto.positive('La inscripción tiene que ser mayor a 0').nullable(),
+    usarCredenciales: z.boolean(),
+  })
+  .partial()
+  .refine((p) => Object.keys(p).length > 0, 'No hay cambios');
+
+export const ArbitroEntrada = z.object({
+  nombre: texto(80).min(1, 'Ingresá el nombre del árbitro'),
+  telefono: z.string().trim().max(30).optional(),
+});
+
+/** Los árbitros que dirigen una fecha completa y lo que cobra cada uno. */
+export const DesignarArbitros = z.object({
+  arbitros: z
+    .array(z.object({ arbitroId: zId, honorario: zMonto.min(0) }))
+    .max(10)
+    .refine((a) => new Set(a.map((x) => x.arbitroId)).size === a.length, 'Hay un árbitro repetido'),
+});
+
+/** Cobrar una inscripción o pagarle a un árbitro: solo hace falta el medio. */
+export const MedioEntrada = z.object({ medio: z.enum(MEDIOS_PAGO) });
 
 export const ProgramarFecha = z.object({
   ronda: z.number().int().min(1),

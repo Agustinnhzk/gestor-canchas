@@ -201,3 +201,17 @@ describe('credenciales QR', () => {
     expect(verificarCredencial('basura', secreto)).toBeNull();
   });
 });
+
+describe('código corto de credencial', () => {
+  it('8 caracteres legibles, estable, distinto por jugador y por predio', async () => {
+    const { codigoCortoJugador, normalizarCodigoCorto } = await import('../src/index.js');
+    const s1 = 'ab'.repeat(32);
+    const a = codigoCortoJugador('jug-1', s1);
+    expect(a).toMatch(/^[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/);
+    expect(codigoCortoJugador('jug-1', s1)).toBe(a);
+    expect(codigoCortoJugador('jug-2', s1)).not.toBe(a);
+    expect(codigoCortoJugador('jug-1', 'cd'.repeat(32))).not.toBe(a);
+    expect(normalizarCodigoCorto(a.toLowerCase().replace('-', ' '))).toBe(a);
+    expect(normalizarCodigoCorto('O0I1-ABCD')).toBeNull();
+  });
+});

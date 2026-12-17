@@ -54,6 +54,7 @@ export function Credenciales({ plantel, predio, qrs }: { plantel: Plantel; predi
             <span className="ptr-cond">{e.nombre}</span>
           </div>
           <img src={qrs[j.id]} alt={`QR de ${j.nombre} ${j.apellido}`} />
+          <div className="ptr-led credencial__codigo" title="Si el QR no se lee, tipear este código">{j.codigoCorto}</div>
           <div className="ptr-cond credencial__nombre">{j.dorsal != null ? `#${j.dorsal} ` : ''}{j.nombre} {j.apellido}</div>
           <div className="credencial__pie"><Pelota tamano={12} /> {plantel.torneo.nombre} · {predio}</div>
         </div>

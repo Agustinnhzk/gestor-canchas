@@ -7,6 +7,9 @@ import { BrowserWindow, Menu, app, dialog, ipcMain, shell } from 'electron';
 import electronUpdater from 'electron-updater';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
+import { hostname } from 'node:os';
+import { codigoEquipo } from '@canchas/core';
 import { iniciarServidorLocal } from './servidor-local.js';
 
 declare const __CLAVE_PUBLICA__: string;
@@ -19,6 +22,23 @@ let ventana: BrowserWindow | null = null;
 let cerrarServidor: (() => Promise<void>) | null = null;
 let carpetaDatos = '';
 
+/**
+ * Identificador de la PC. En Windows: el MachineGuid (cambia solo si se reinstala Windows;
+ * en ese caso se emite una licencia nueva). En otros sistemas, el nombre del equipo.
+ */
+function identificadorEquipo(): string {
+  if (process.platform === 'win32') {
+    try {
+      const salida = execFileSync('reg', ['query', 'HKLM\\SOFTWARE\\Microsoft\\Cryptography', '/v', 'MachineGuid'], { encoding: 'utf8', windowsHide: true });
+      const guid = /MachineGuid\s+REG_SZ\s+([0-9a-f-]+)/i.exec(salida)?.[1];
+      if (guid) return guid;
+    } catch {
+      /* sigue con el nombre del equipo */
+    }
+  }
+  return hostname();
+}
+
 async function arrancar() {
   carpetaDatos = join(app.getPath('userData'), demo ? 'datos-demo' : 'datos');
   let servidor;
@@ -28,6 +48,7 @@ async function arrancar() {
       carpetaWeb: join(aqui, 'web'),
       migraciones: join(aqui, 'migraciones'),
       clavePublica: __CLAVE_PUBLICA__,
+      equipo: codigoEquipo(identificadorEquipo()),
       demo,
     });
   } catch (e) {

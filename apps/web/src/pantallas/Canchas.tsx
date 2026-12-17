@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { horaAMinutos, minutosAHora } from '@canchas/core';
+import { porJugador } from '../util';
 import { Boton, CanchaSvg, Campo, Importe, Tarjeta, type EstadoCancha } from '@canchas/ui';
 import { CanchaEntrada } from '@canchas/contracts';
 import { get, patch, post, put } from '../api';
@@ -23,6 +24,8 @@ export function Canchas() {
   });
   const agenda = useDatos(() => get<Agenda>(`/agenda?fecha=${hoy}`), [hoy]);
   const [pos, setPos] = useState<Record<string, [number, number]>>({});
+  /** Canchas paradas (arcos arriba y abajo). */
+  const [paradas, setParadas] = useState<Record<string, boolean>>({});
   const [cambios, setCambios] = useState(false);
   const [mensaje, setMensaje] = useState('');
   const [editando, setEditando] = useState<Cancha | 'nueva' | null>(null);
@@ -32,11 +35,27 @@ export function Canchas() {
   useEffect(() => {
     if (!agenda.datos) return;
     setPos(Object.fromEntries(agenda.datos.canchas.map((c) => [c.id, [c.planoX, c.planoY]])));
+    setParadas(Object.fromEntries(agenda.datos.canchas.map((c) => [c.id, c.planoRotacion % 180 === 90])));
     setCambios(false);
   }, [agenda.datos]);
 
   if (!agenda.datos) return <div className="pantalla">{agenda.error && <div className="ptr-error">{agenda.error}</div>}</div>;
   const canchas = agenda.datos.canchas;
+  /** Lo que ocupa en el plano (ancho, alto) según esté acostada o parada. */
+  const medida = (c: Cancha): [number, number] => {
+    const [w, h] = TAMANO[c.tipo];
+    return paradas[c.id] ? [h, w] : [w, h];
+  };
+  const girar = (c: Cancha) => {
+    const [x, y] = pos[c.id] ?? [c.planoX, c.planoY];
+    const [w, h] = TAMANO[c.tipo];
+    const nueva = !paradas[c.id];
+    const [nw] = nueva ? [h, w] : [w, h];
+    // Que no se salga del plano al girar.
+    setPos((p) => ({ ...p, [c.id]: [Math.max(4, Math.min(900 - nw - 4, x)), y] }));
+    setParadas((p) => ({ ...p, [c.id]: nueva }));
+    setCambios(true);
+  };
 
   const estadoA = (c: Cancha): { estado: EstadoCancha; quien: string } => {
     const m = horaAMinutos(hora);
@@ -57,10 +76,10 @@ export function Canchas() {
   };
 
   const ancho = 900;
-  const alto = Math.max(340, ...canchas.map((c) => (pos[c.id]?.[1] ?? 0) + TAMANO[c.tipo][1] + 50));
+  const alto = Math.max(340, ...canchas.map((c) => (pos[c.id]?.[1] ?? 0) + medida(c)[1] + 50));
 
   const guardarPlano = async () => {
-    await put('/canchas/plano', Object.entries(pos).map(([id, [x, y]]) => ({ id, planoX: x, planoY: y })));
+    await put('/canchas/plano', Object.entries(pos).map(([id, [x, y]]) => ({ id, planoX: x, planoY: y, planoRotacion: paradas[id] ? 90 : 0 })));
     setCambios(false);
     setMensaje('Plano guardado');
     setTimeout(() => setMensaje(''), 2500);
@@ -73,7 +92,7 @@ export function Canchas() {
         <select className="ptr-campo" value={hora} onChange={(e) => setHora(e.target.value)} aria-label="Hora">
           {Array.from({ length: 16 }, (_, i) => minutosAHora((9 + i) * 60)).map((h) => <option key={h}>{h}</option>)}
         </select>
-        {esAdmin && <span className="ptr-suave">Arrastrá las canchas para armar el plano de tu predio</span>}
+        {esAdmin && <span className="ptr-suave">Arrastrá las canchas para armar el plano. Doble click en una cancha (o "Parar" / "Acostar" en la lista) la gira.</span>}
         {esAdmin && cambios && <Boton onClick={() => void guardarPlano()}>Guardar plano</Boton>}
         {mensaje && <span className="ok">{mensaje}</span>}
       </div>
@@ -87,7 +106,7 @@ export function Canchas() {
           if (!a) return;
           const [x, y] = punto(ev);
           const c = canchas.find((k) => k.id === a.id)!;
-          const [w, h] = TAMANO[c.tipo];
+          const [w, h] = medida(c);
           const nx = Math.max(4, Math.min(ancho - w - 4, Math.round((x - a.dx) / GRILLA) * GRILLA));
           const ny = Math.max(4, Math.min(alto - h - 34, Math.round((y - a.dy) / GRILLA) * GRILLA));
           setPos((p) => ({ ...p, [a.id]: [nx, ny] }));
@@ -100,6 +119,7 @@ export function Canchas() {
           const [x, y] = pos[c.id] ?? [c.planoX, c.planoY];
           const [w, h] = TAMANO[c.tipo];
           const { estado, quien } = estadoA(c);
+          const vertical = !!paradas[c.id];
           return (
             <g
               key={c.id}
@@ -110,8 +130,9 @@ export function Canchas() {
                 arrastre.current = { id: c.id, dx: px - x, dy: py - y };
                 (ev.target as Element).setPointerCapture?.(ev.pointerId);
               }}
+              onDoubleClick={() => esAdmin && girar(c)}
             >
-              <CanchaSvg x={x} y={y} ancho={w} alto={h} estado={estado} etiqueta={`${c.nombre} · ${c.tipo} · ${quien}`} />
+              <CanchaSvg x={x} y={y} ancho={w} alto={h} vertical={vertical} estado={estado} etiqueta={`${c.nombre} · ${c.tipo} · ${quien}`} />
             </g>
           );
         })}
@@ -121,7 +142,7 @@ export function Canchas() {
         <table className="ptr-tabla">
           <thead>
             <tr>
-              <th>Cancha</th><th>Tipo</th><th className="ptr-num">Precio por hora</th><th className="ptr-num">Con luz</th><th>Formada por</th>{esAdmin && <th />}
+              <th>Cancha</th><th>Tipo</th><th className="ptr-num">Precio por hora</th><th className="ptr-num">Por jugador</th><th className="ptr-num">Con luz</th><th>Formada por</th>{esAdmin && <th />}
             </tr>
           </thead>
           <tbody>
@@ -130,9 +151,15 @@ export function Canchas() {
                 <td className="ptr-cond">{c.nombre}</td>
                 <td>{c.tipo}</td>
                 <td className="ptr-num"><Importe valor={c.precioHora} /></td>
+                <td className="ptr-num ptr-suave">{porJugador(c.precioHora, c.tipo)}</td>
                 <td className="ptr-num">{c.precioHoraNocturna !== null ? <Importe valor={c.precioHoraNocturna} /> : '—'}</td>
                 <td className="ptr-suave">{c.componentes.map((id) => canchas.find((k) => k.id === id)?.nombre).join(' + ') || '—'}</td>
-                {esAdmin && <td style={{ textAlign: 'right' }}><Boton variante="secundario" onClick={() => setEditando(c)}>Editar</Boton></td>}
+                {esAdmin && (
+                  <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                    <Boton variante="secundario" onClick={() => girar(c)}>{paradas[c.id] ? 'Acostar' : 'Parar'}</Boton>{' '}
+                    <Boton variante="secundario" onClick={() => setEditando(c)}>Editar</Boton>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>

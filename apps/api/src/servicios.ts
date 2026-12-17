@@ -46,7 +46,7 @@ export function licenciaActiva(app: EstadoApp): Licencia | null {
   if (app.demo) return app.licenciaDemo;
   const p = app.db.select({ licencia: predio.licencia }).from(predio).where(eq(predio.id, ID_PREDIO)).get();
   if (!p?.licencia) return null;
-  const r = verificarLicencia(p.licencia, app.clavePublica, app.reloj.hoy());
+  const r = verificarLicencia(p.licencia, app.clavePublica, app.reloj.hoy(), app.equipo);
   return r.ok ? r.licencia : null;
 }
 

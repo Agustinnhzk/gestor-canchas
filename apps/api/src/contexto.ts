@@ -16,6 +16,11 @@ export interface Dependencias {
   demo: boolean;
   /** Clave pública Ed25519 (hex) para verificar licencias. */
   clavePublica: string;
+  /**
+   * Código de esta PC (solo en la app de escritorio). Si está, las licencias tienen que
+   * haber sido emitidas para este equipo.
+   */
+  equipo?: string | undefined;
   /** Carpeta con la build de apps/web. Si se indica, la API también sirve la interfaz. */
   carpetaWeb?: string | undefined;
   /** Carpeta de respaldos automáticos. Sin ella, la sección de respaldos no está disponible. */

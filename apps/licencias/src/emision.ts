@@ -12,7 +12,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { type Licencia, type Modulo, type Plan, type Soporte, firmarLicencia, generarClaves, verificarLicencia } from '@canchas/core';
+import { type Licencia, type Modulo, type Plan, type Soporte, firmarLicencia, generarClaves, normalizarEquipo, verificarLicencia } from '@canchas/core';
 
 export interface Rutas {
   carpeta: string;
@@ -48,7 +48,8 @@ export function leerClave(ruta: string): string {
   return readFileSync(ruta, 'utf8').trim();
 }
 
-const ENCABEZADO = 'emitida,id,predio,plan,modulos,soporte,soporte_hasta,telefono,notas,codigo\n';
+// "equipo" va al final para que los registros viejos (sin esa columna) se sigan leyendo bien.
+const ENCABEZADO = 'emitida,id,predio,plan,modulos,soporte,soporte_hasta,telefono,notas,codigo,equipo\n';
 const csv = (v: string) => (/[",\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v);
 
 export interface DatosEmision {
@@ -59,6 +60,8 @@ export interface DatosEmision {
   soporteHasta: string;
   telefono?: string | undefined;
   notas?: string | undefined;
+  /** Código de la PC del cliente (lo ve en la pantalla de activación). */
+  equipo?: string | undefined;
   hoy: string;
 }
 
@@ -66,6 +69,8 @@ export function emitir(r: Rutas, d: DatosEmision): { codigo: string; archivo: st
   if (!d.predio.trim()) throw new Error('Falta el nombre del predio');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d.soporteHasta)) throw new Error('La fecha de soporte va como AAAA-MM-DD');
   if (d.soporteHasta < d.hoy) throw new Error('El soporte no puede vencer antes de hoy');
+  const equipo = d.equipo ? normalizarEquipo(d.equipo) : undefined;
+  if (d.equipo && !equipo) throw new Error('El código de equipo tiene que tener 12 letras/números, como AB12-CD34-EF56');
   const licencia: Licencia = {
     v: 1,
     id: `lic_${randomUUID().slice(0, 8)}`,
@@ -75,6 +80,7 @@ export function emitir(r: Rutas, d: DatosEmision): { codigo: string; archivo: st
     soporte: d.soporte,
     emitida: d.hoy,
     soporteHasta: d.soporteHasta,
+    ...(equipo ? { equipo } : {}),
   };
   const privada = leerClave(r.privada);
   const codigo = firmarLicencia(licencia, privada);
@@ -92,6 +98,7 @@ export function emitir(r: Rutas, d: DatosEmision): { codigo: string; archivo: st
       `Predio: ${licencia.predio}`,
       `Plan: ${licencia.plan === 'pro' ? 'Pro' : 'Básico'}${licencia.modulos.length ? ` + ${licencia.modulos.join(', ')}` : ''}`,
       `Soporte: ${licencia.soporte === 'mensual' ? 'mantenimiento mensual' : 'pago único'} hasta ${licencia.soporteHasta}`,
+      `PC: ${licencia.equipo ?? 'cualquiera (sin atar a un equipo)'}`,
       '',
       'Código (pegarlo en Ajustes → Licencia, o en la pantalla de activación):',
       codigo,
@@ -99,9 +106,13 @@ export function emitir(r: Rutas, d: DatosEmision): { codigo: string; archivo: st
     ].join('\n'),
   );
   if (!existsSync(r.registro)) writeFileSync(r.registro, ENCABEZADO);
+  else {
+    const actual = readFileSync(r.registro, 'utf8');
+    if (!actual.startsWith(ENCABEZADO)) writeFileSync(r.registro, ENCABEZADO + actual.slice(actual.indexOf('\n') + 1));
+  }
   appendFileSync(
     r.registro,
-    [licencia.emitida, licencia.id, licencia.predio, licencia.plan, licencia.modulos.join('+'), licencia.soporte, licencia.soporteHasta, d.telefono ?? '', d.notas ?? '', codigo].map(csv).join(',') + '\n',
+    [licencia.emitida, licencia.id, licencia.predio, licencia.plan, licencia.modulos.join('+'), licencia.soporte, licencia.soporteHasta, d.telefono ?? '', d.notas ?? '', codigo, licencia.equipo ?? ''].map(csv).join(',') + '\n',
   );
   return { codigo, archivo, licencia };
 }

@@ -8,11 +8,12 @@ import { JugadorEntrada } from '@canchas/contracts';
 import { get, post } from '../../api';
 import { useEstado } from '../../estado';
 import type { Cancha, Plantel, PartidoTorneo, TipoEvento, VistaTorneo } from '../../tipos';
-import { fechaCorta, fechaLarga, sumarDias, useDatos } from '../../util';
+import { MEDIOS, fechaCorta, fechaLarga, pesos, sumarDias, useDatos } from '../../util';
 import { Acreditacion } from './Acreditacion';
+import { AjustesTorneo, Arbitros } from './Arbitros';
 import { Credenciales, Imprimir, generarQRs } from './Impresion';
 
-type Pestana = 'fixture' | 'tabla' | 'goleadores' | 'equipos' | 'acreditacion';
+type Pestana = 'fixture' | 'tabla' | 'goleadores' | 'equipos' | 'arbitros' | 'acreditacion' | 'ajustes';
 
 export function DetalleTorneo({ id, onVolver }: { id: string; onVolver: () => void }) {
   const { predio, usuario } = useEstado();
@@ -23,6 +24,7 @@ export function DetalleTorneo({ id, onVolver }: { id: string; onVolver: () => vo
   if (!v) return <div className="pantalla">{vista.error && <div className="ptr-error">{vista.error}</div>}</div>;
   const t = v.torneo;
   const color = (nombre: string | null) => v.equipos.find((e) => e.nombre === nombre);
+  const esAdmin = usuario?.rol === 'admin';
 
   return (
     <div className="pantalla">
@@ -37,6 +39,7 @@ export function DetalleTorneo({ id, onVolver }: { id: string; onVolver: () => vo
             {{ liga: 'Liga', copa: 'Copa', grupos: 'Grupos + playoff' }[t.formato]} · {t.modalidad} · {t.duracionPartidoMin}′ · {t.puntosVictoria}/{t.puntosEmpate} pts{t.idaVuelta ? ' · ida y vuelta' : ''}
           </div>
           {t.premios && <div style={{ marginTop: 4 }}>🏆 {t.premios}</div>}
+          {t.precioInscripcion && <div className="ptr-suave" style={{ marginTop: 4 }}>Inscripción: {pesos(t.precioInscripcion)} por equipo · {v.equipos.filter((e) => e.inscripcion).length} de {v.equipos.length} pagaron</div>}
         </div>
         <Sello tono={t.estado === 'finalizado' ? 'pagado' : 'torneo'}>{t.estado === 'finalizado' ? 'Finalizado' : 'En curso'}</Sello>
       </Tarjeta>
@@ -48,7 +51,9 @@ export function DetalleTorneo({ id, onVolver }: { id: string; onVolver: () => vo
             ['tabla', t.formato === 'copa' ? 'Llave' : 'Tabla'],
             ['goleadores', 'Goleadores y sanciones'],
             ['equipos', 'Equipos'],
-            ['acreditacion', 'Acreditación QR'],
+            ['arbitros', 'Árbitros'],
+            ...(t.usarCredenciales ? [['acreditacion', 'Acreditación QR']] : []),
+            ...(esAdmin ? [['ajustes', 'Ajustes']] : []),
           ] as [Pestana, string][]
         ).map(([k, txt]) => <Chip key={k} activo={pestana === k} role="tab" aria-selected={pestana === k} onClick={() => setPestana(k)}>{txt}</Chip>)}
       </div>
@@ -56,8 +61,10 @@ export function DetalleTorneo({ id, onVolver }: { id: string; onVolver: () => vo
       {pestana === 'fixture' && <Fixture vista={v} onCambio={vista.recargar} onImprimir={(n) => setImpresion(n)} color={color} />}
       {pestana === 'tabla' && <Tablas vista={v} onImprimir={(n) => setImpresion(n)} color={color} />}
       {pestana === 'goleadores' && <Goleadores vista={v} />}
-      {pestana === 'equipos' && <Equipos vista={v} onImprimir={(n) => setImpresion(n)} predio={predio?.nombre ?? ''} esAdmin={usuario?.rol === 'admin'} />}
-      {pestana === 'acreditacion' && <Acreditacion />}
+      {pestana === 'equipos' && <Equipos vista={v} onImprimir={(n) => setImpresion(n)} predio={predio?.nombre ?? ''} esAdmin={esAdmin} onCambio={vista.recargar} />}
+      {pestana === 'arbitros' && <Arbitros vista={v} esAdmin={esAdmin} onCambio={vista.recargar} />}
+      {pestana === 'acreditacion' && t.usarCredenciales && <Acreditacion />}
+      {pestana === 'ajustes' && esAdmin && <AjustesTorneo vista={v} onCambio={vista.recargar} />}
 
       {impresion && <Imprimir onListo={() => setImpresion(null)}>{impresion}</Imprimir>}
     </div>
@@ -136,6 +143,9 @@ function Fixture({ vista, onCambio, onImprimir, color }: { vista: VistaTorneo; o
               </div>
             ))}
             {libres.map((l) => <div key={l.nombre} className="ptr-suave" style={{ fontSize: 13, marginTop: 6 }}>Libre: {l.nombre}</div>)}
+            {vista.designaciones.some((d) => d.ronda === r) && (
+              <div className="ptr-suave" style={{ fontSize: 13, marginTop: 6 }}>Árbitros: {vista.designaciones.filter((d) => d.ronda === r).map((d) => d.nombre).join(', ')}</div>
+            )}
           </Tarjeta>
         );
       })}
@@ -368,7 +378,7 @@ function Goleadores({ vista }: { vista: VistaTorneo }) {
   );
 }
 
-function Equipos({ vista, onImprimir, predio, esAdmin }: { vista: VistaTorneo; onImprimir: (n: React.ReactNode) => void; predio: string; esAdmin: boolean }) {
+function Equipos({ vista, onImprimir, predio, esAdmin, onCambio }: { vista: VistaTorneo; onImprimir: (n: React.ReactNode) => void; predio: string; esAdmin: boolean; onCambio: () => Promise<void> }) {
   const [elegido, setElegido] = useState(vista.equipos[0]?.id ?? '');
   const plantel = useDatos(() => (elegido ? get<Plantel>(`/torneos/${vista.torneo.id}/equipos/${elegido}`) : Promise.resolve(null)), [elegido]);
   const [nombre, setNombre] = useState('');
@@ -376,7 +386,20 @@ function Equipos({ vista, onImprimir, predio, esAdmin }: { vista: VistaTorneo; o
   const [dni, setDni] = useState('');
   const [dorsal, setDorsal] = useState('');
   const [error, setError] = useState('');
+  const [cobrando, setCobrando] = useState(false);
   void esAdmin;
+  const equipoElegido = vista.equipos.find((e) => e.id === elegido);
+  const precioInscripcion = vista.torneo.precioInscripcion;
+  const cobrar = async (medio: string) => {
+    setError('');
+    try {
+      await post(`/equipos/${elegido}/inscripcion`, { medio });
+      setCobrando(false);
+      await onCambio();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
 
   const agregar = async () => {
     const datos = { nombre, apellido, ...(dni ? { dni } : {}), ...(dorsal ? { dorsal: Number(dorsal) } : {}) };
@@ -398,6 +421,7 @@ function Equipos({ vista, onImprimir, predio, esAdmin }: { vista: VistaTorneo; o
             <Escudo primario={e.colorPrimario} secundario={e.colorSecundario} tamano={22} />
             <span className="ptr-cond">{e.nombre}</span>
             <span className="ptr-suave" style={{ marginLeft: 'auto', fontSize: 12 }}>{e.jugadores} jug.</span>
+            {precioInscripcion ? (e.inscripcion ? <Sello tono="pagado">Pagó</Sello> : <Sello tono="pendiente">Debe</Sello>) : null}
           </button>
         ))}
       </Tarjeta>
@@ -405,8 +429,23 @@ function Equipos({ vista, onImprimir, predio, esAdmin }: { vista: VistaTorneo; o
         <Tarjeta lateral className="panel" style={{ marginTop: 0 }}>
           <div className="panel__cabecera">
             <h2 className="ptr-cond panel__titulo"><Escudo primario={plantel.datos.equipo.colorPrimario} secundario={plantel.datos.equipo.colorSecundario} tamano={22} /> {plantel.datos.equipo.nombre}</h2>
-            <Boton variante="secundario" icono={<IconQrcode size={16} />} disabled={!plantel.datos.jugadores.length} onClick={async () => { const p = plantel.datos!; onImprimir(<Credenciales plantel={p} predio={predio} qrs={await generarQRs(p)} />); }}>Imprimir credenciales</Boton>
+            {vista.torneo.usarCredenciales && <Boton variante="secundario" icono={<IconQrcode size={16} />} disabled={!plantel.datos.jugadores.length} onClick={async () => { const p = plantel.datos!; onImprimir(<Credenciales plantel={p} predio={predio} qrs={await generarQRs(p)} />); }}>Imprimir credenciales</Boton>}
           </div>
+          {precioInscripcion && equipoElegido && (
+            <div className="inscripcion">
+              <span className="ptr-etiqueta" style={{ margin: 0 }}>Inscripción {pesos(precioInscripcion)}</span>
+              {equipoElegido.inscripcion ? (
+                <Sello tono="pagado" inclinado>Pagada el {fechaCorta(equipoElegido.inscripcion.fecha)}</Sello>
+              ) : cobrando ? (
+                <span className="chips">
+                  {MEDIOS.map((m) => <Boton key={m.id} variante="secundario" onClick={() => void cobrar(m.id)}>{m.etiqueta}</Boton>)}
+                  <button type="button" className="enlace" onClick={() => setCobrando(false)}>Cancelar</button>
+                </span>
+              ) : (
+                <Boton onClick={() => setCobrando(true)}>Cobrar inscripción</Boton>
+              )}
+            </div>
+          )}
           {plantel.datos.equipo.capitan && <div className="ptr-suave">Capitán: {plantel.datos.equipo.capitan}</div>}
           <table className="ptr-tabla">
             <thead><tr><th className="ptr-num">#</th><th>Jugador</th><th>DNI</th><th>Estado</th></tr></thead>
